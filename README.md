@@ -81,7 +81,29 @@ museum/
 Чтобы развернуть фото из архива, распакуйте его в `frontend/heroes-photos/`
 (структура `<id>/<номер>.jpg`) и запустите `python manage.py import_heroes`.
 
-## Локальный запуск
+
+## Быстрый запуск
+
+Одной командой — поднимает базу в Docker и запускает сайт:
+
+```bash
+./scripts/start_dev.sh
+```
+
+Скрипт проверяет контейнер `museum-postgres` (после перезагрузки компьютера
+Docker его не запускает сам), ждёт готовности PostgreSQL, проверяет соединение
+и стартует Django на порту **8010**. Остановить — `Ctrl+C` или
+`./scripts/start_dev.sh --stop`.
+
+Вручную то же самое:
+
+```bash
+docker start museum-postgres          # или docker run ... (см. раздел выше)
+cd backend && source venv/bin/activate
+python manage.py runserver 8010
+```
+
+## Локальный запуск (подробно)
 
 ### 1. PostgreSQL в Docker
 
