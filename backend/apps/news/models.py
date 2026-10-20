@@ -18,6 +18,54 @@ class NewsQuerySet(models.QuerySet):
         return self.published().order_by('-published_at', '-id')
 
 
+def news_photo_path(instance, filename):
+    """media/news/<slug новости>/<файл>"""
+    slug = instance.news.slug or 'news'
+    return 'news/%s/%s' % (slug, filename)
+
+
+def news_thumb_path(instance, filename):
+    """media/news/<slug новости>/thumbs/<файл>"""
+    slug = instance.news.slug or 'news'
+    return 'news/%s/thumbs/%s' % (slug, filename)
+
+
+class NewsPhoto(models.Model):
+    """Фото новости. Первое по порядку — главное, оно идёт в карточку."""
+
+    news = models.ForeignKey(
+        'NewsItem', verbose_name='новина', on_delete=models.CASCADE, related_name='photos',
+    )
+    image = models.ImageField('фото', upload_to=news_photo_path)
+    thumb = models.ImageField(
+        'мініатюра', upload_to=news_thumb_path, blank=True, editable=False,
+        help_text='Створюється автоматично: зменшена копія для карток.',
+    )
+    caption = models.CharField('підпис', max_length=250, blank=True)
+    order = models.PositiveSmallIntegerField(
+        'порядок', default=0,
+        help_text='Найменший порядок = головне фото картки.',
+    )
+
+    class Meta:
+        verbose_name = 'фото новини'
+        verbose_name_plural = 'фото новини'
+        ordering = ('order', 'id')
+
+    def __str__(self):
+        return self.caption or ('Фото #%s' % self.pk)
+
+    def save(self, *args, **kwargs):
+        from apps.core.images import build_thumb
+
+        build_thumb(self)
+        super().save(*args, **kwargs)
+
+    @property
+    def thumb_url(self):
+        return self.thumb.url if self.thumb else self.image.url
+
+
 class NewsItem(models.Model):
     """Новость: карточка на главной и отдельная страница."""
 
@@ -34,10 +82,6 @@ class NewsItem(models.Model):
     body = CKEditor5Field(
         'текст новини', blank=True, config_name='default',
         help_text='Повний текст для сторінки новини.',
-    )
-    photo = models.ImageField(
-        'фото', upload_to='news/', blank=True,
-        help_text='Використовується в картці новини.',
     )
     published_at = models.DateTimeField(
         'дата публікації', default=timezone.now,
@@ -69,3 +113,14 @@ class NewsItem(models.Model):
 
     def get_absolute_url(self):
         return reverse('news:detail', kwargs={'slug': self.slug})
+
+    @property
+    def main_photo(self):
+        """Главное фото: первое по порядку."""
+        photos = list(self.photos.all())
+        return photos[0] if photos else None
+
+    @property
+    def gallery(self):
+        """Остальные фото — для галереи на странице новости."""
+        return list(self.photos.all())[1:]

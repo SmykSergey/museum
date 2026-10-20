@@ -165,14 +165,9 @@ class HeroPhoto(models.Model):
 
     def _build_thumb(self):
         """Делает миниатюру 400 px для карточек списков."""
-        from apps.core.images import make_thumbnail, thumbnail_filename
+        from apps.core.images import build_thumb
 
-        try:
-            content = make_thumbnail(self.image)
-        except Exception:  # noqa: BLE001 — битый файл не должен ломать сохранение
-            return
-
-        self.thumb.save(thumbnail_filename(self.image.name), content, save=False)
+        build_thumb(self)
 
     @property
     def thumb_url(self):

@@ -22,7 +22,7 @@
     </header>
 
     <div class="article-photo">
-      {% include 'includes/photo.html' with photo=item.photo alt=item.title %}
+      {% include 'includes/photo.html' with url=item.main_photo.thumb_url alt=item.title %}
     </div>
 
     {% if item.summary %}
@@ -32,6 +32,24 @@
     <div class="article-body">
       {{ item.body|safe }}
     </div>
+
+    {% if item.gallery %}
+      <section class="article-gallery">
+        <h2 class="article-gallery-title">{% trans 'Фотографії' %}</h2>
+        <div class="article-gallery-grid">
+          {% for photo in item.gallery %}
+            <figure class="article-gallery-item">
+              <a href="{{ photo.image.url }}" target="_blank" rel="noopener">
+                <img src="{{ photo.thumb_url }}" alt="{{ photo.caption|default:item.title }}" loading="lazy">
+              </a>
+              {% if photo.caption %}
+                <figcaption>{{ photo.caption }}</figcaption>
+              {% endif %}
+            </figure>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
 
     <footer class="article-footer">
       <a href="{% url 'news:list' %}" class="back-link">← {% trans 'Усі новини' %}</a>
@@ -45,7 +63,7 @@
         {% for other in other_news %}
           <article class="info-card">
             <a href="{{ other.get_absolute_url }}" class="card-image">
-              {% include 'includes/photo.html' with photo=other.photo alt=other.title %}
+              {% include 'includes/photo.html' with url=other.main_photo.thumb_url alt=other.title %}
             </a>
             <div class="card-content">
               <p class="card-date">{{ other.published_at|date:"j F Y" }}</p>

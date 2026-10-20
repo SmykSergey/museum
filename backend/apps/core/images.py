@@ -48,3 +48,23 @@ def make_thumbnail(file_field, max_size=400, quality=80):
 def thumbnail_filename(image_name):
     """heroes/x/1.png → 1.jpg (миниатюра всегда JPEG)."""
     return Path(image_name).stem + '.jpg'
+
+
+def build_thumb(instance, image_field='image', thumb_field='thumb'):
+    """Создаёт миниатюру для модели с полями image и thumb.
+
+    Вызывается из save() модели. Если файла нет или миниатюра уже есть —
+    ничего не делает. Битый файл не должен ломать сохранение записи.
+    """
+    image = getattr(instance, image_field)
+    thumb = getattr(instance, thumb_field)
+
+    if not image or thumb:
+        return
+
+    try:
+        content = make_thumbnail(image)
+    except Exception:  # noqa: BLE001 — битый файл не должен ронять сохранение
+        return
+
+    thumb.save(thumbnail_filename(image.name), content, save=False)

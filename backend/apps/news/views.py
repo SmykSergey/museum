@@ -14,7 +14,7 @@ class NewsListView(ListView):
     paginate_by = 6
 
     def get_queryset(self):
-        return NewsItem.objects.recent()
+        return NewsItem.objects.recent().prefetch_related('photos')
 
 
 class NewsDetailView(DetailView):
@@ -26,9 +26,11 @@ class NewsDetailView(DetailView):
 
     def get_queryset(self):
         # черновики по прямой ссылке тоже не показываем
-        return NewsItem.objects.published()
+        return NewsItem.objects.published().prefetch_related('photos')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['other_news'] = NewsItem.objects.recent().exclude(pk=self.object.pk)[:3]
+        context['other_news'] = (
+            NewsItem.objects.recent().exclude(pk=self.object.pk).prefetch_related('photos')[:3]
+        )
         return context

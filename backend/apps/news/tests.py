@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import NewsItem
+from .models import NewsItem, NewsPhoto
 
 
 class NewsItemModelTests(TestCase):
@@ -97,3 +97,66 @@ class NewsViewTests(TestCase):
         response = self.client.get('/news/nesnuyucha-novyna/')
 
         self.assertEqual(response.status_code, 404)
+
+
+class NewsPhotoGalleryTests(TestCase):
+    """Галерея новости: первое фото — главное, остальные в галерее."""
+
+    def setUp(self):
+        self.item = NewsItem.objects.create(title='Тестова новина')
+
+    def add_photo(self, name, order):
+        return NewsPhoto.objects.create(
+            news=self.item, image='news/test/%s' % name, order=order,
+        )
+
+    def test_main_photo_is_first_by_order(self):
+        self.add_photo('2.jpg', 2)
+        self.add_photo('1.jpg', 1)
+
+        self.assertTrue(self.item.main_photo.image.name.endswith('1.jpg'))
+
+    def test_gallery_excludes_main_photo(self):
+        self.add_photo('1.jpg', 0)
+        self.add_photo('2.jpg', 1)
+        self.add_photo('3.jpg', 2)
+
+        names = [photo.image.name for photo in self.item.gallery]
+        self.assertEqual(len(names), 2)
+        self.assertTrue(all(not name.endswith('1.jpg') for name in names))
+
+    def test_no_photos(self):
+        self.assertIsNone(self.item.main_photo)
+        self.assertEqual(self.item.gallery, [])
+
+    def test_thumb_url_falls_back_to_image(self):
+        photo = self.add_photo('1.jpg', 0)
+
+        self.assertEqual(photo.thumb_url, photo.image.url)
+
+    def test_gallery_rendered_on_detail_page(self):
+        self.add_photo('1.jpg', 0)
+        self.add_photo('2.jpg', 1)
+        self.add_photo('3.jpg', 2)
+
+        response = self.client.get(self.item.get_absolute_url())
+
+        html = response.content.decode()
+        self.assertIn('article-gallery', html)
+        self.assertEqual(html.count('article-gallery-item'), 2)
+
+    def test_gallery_hidden_with_single_photo(self):
+        self.add_photo('1.jpg', 0)
+
+        response = self.client.get(self.item.get_absolute_url())
+
+        self.assertNotIn('article-gallery', response.content.decode())
+
+    def test_card_shows_main_photo(self):
+        self.add_photo('1.jpg', 0)
+        self.add_photo('2.jpg', 1)
+
+        response = self.client.get(reverse('news:list'))
+
+        self.assertContains(response, 'news/test/1.jpg')
+        self.assertNotContains(response, 'news/test/2.jpg')
