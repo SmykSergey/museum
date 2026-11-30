@@ -622,70 +622,142 @@ a.proc-year-btn {
     line-height: 1.4;
 }
 
-/* ---- переключатель периодов в разделе героев ---- */
+/* ===================== ПОРТАЛ РАЗДЕЛА «ГЕРОЇ НЕ ВМИРАЮТЬ» ===================== */
 
-.period-switch {
+.memorial-portal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 320px);
+    padding: 70px 24px 90px;
+    text-align: center;
+}
+
+.memorial-portal-inner {
+    width: 100%;
+    max-width: 1200px;
+}
+
+.memorial-logo {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8a8172;
+    margin: 0 0 14px;
+}
+
+.memorial-title {
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 300;
+    font-size: clamp(38px, 5.6vw, 72px);
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #2b2620;
+    margin: 0;
+}
+
+.memorial-line {
+    width: 230px;
+    height: 2px;
+    background: #b2945e;
+    margin: 22px auto;
+}
+
+.memorial-lead {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    color: #6b6355;
+    margin: 0 0 44px;
+}
+
+.memorial-cards {
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     flex-wrap: wrap;
-    gap: 12px;
-    max-width: 1500px;
-    margin: 22px auto 0;
-    padding: 0 20px;
+    gap: 38px;
 }
 
-.period-tab {
-    display: inline-flex;
+.memorial-card {
+    flex: 0 1 420px;
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
     gap: 10px;
-    padding: 10px 22px;
-    border-radius: 999px;
-    border: 1px solid rgba(43, 43, 43, 0.35);
-    background: transparent;
-    color: #2b2620;
+    padding: 34px 28px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(43, 38, 32, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(43, 38, 32, 0.07);
     text-decoration: none;
+    color: #2b2620;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease,
+                background 0.28s ease;
+}
+
+.memorial-card:hover,
+.memorial-card:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 38px rgba(43, 38, 32, 0.13);
+    border-color: rgba(178, 148, 94, 0.75);
+    background: #fff;
+    outline: none;
+}
+
+.memorial-card-years {
+    font-family: 'Open Sans', sans-serif;
+    font-size: clamp(30px, 3.4vw, 45px);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+}
+
+.memorial-card-sub {
+    font-family: 'Open Sans', sans-serif;
+    font-size: clamp(16px, 1.7vw, 21px);
+    color: #6b6355;
+}
+
+.memorial-card-count {
+    margin-top: 16px;
     font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    line-height: 1.2;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-size: 15px;
+    color: #8a8172;
 }
 
-.period-tab:hover {
-    border-color: #731C1E;
-    color: #731C1E;
+/* возврат к выбору периода на странице списка */
+.geroi-back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    max-width: 1500px;
+    margin: 0 auto 18px;
 }
 
-.period-tab.is-active {
-    background: #731C1E;
-    border-color: #731C1E;
-    color: #fff;
+.geroi-period-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: #6b6355;
 }
 
-.period-tab:focus-visible {
-    outline: 2px solid #731C1E;
-    outline-offset: 3px;
-}
-
-.period-tab-count {
-    font-size: 14px;
-    opacity: 0.75;
-    font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 700px) {
-    .period-switch {
-        gap: 10px;
-        margin-top: 18px;
-        padding: 0 16px;
+@media (max-width: 900px) {
+    .memorial-portal {
+        min-height: 0;
+        padding: 46px 18px 70px;
     }
 
-    .period-tab {
-        font-size: 14px;
-        padding: 9px 16px;
+    .memorial-cards {
+        gap: 22px;
     }
 
-    .period-tab-count {
-        font-size: 13px;
+    .memorial-card {
+        flex: 1 1 100%;
+        min-height: 220px;
     }
 }

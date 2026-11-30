@@ -20,3 +20,16 @@ DISTRICT_ORDER = list(DISTRICT_MAPS)
 def district_map_slug(district_name):
     """Название района → имя файла карты без расширения (или None)."""
     return DISTRICT_MAPS.get((district_name or '').strip())
+
+
+# Подписи для карточек выбора периода на странице-портале раздела героев.
+PERIOD_CARDS = {
+    '2014': {
+        'years': '2014 – 2021',
+        'subtitle': 'АТО / ООС',
+    },
+    '2022': {
+        'years': '2022 – ....',
+        'subtitle': 'Повномасштабне вторгнення',
+    },
+}

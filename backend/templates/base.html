@@ -29,7 +29,7 @@
       <a href="{% url 'events:list' %}"{% if request.resolver_match.app_name == 'events' %} class="active"{% endif %}>{% trans 'Події' %}</a>
       <a href="{% url 'locations:list' %}"{% if request.resolver_match.app_name == 'locations' %} class="active"{% endif %}>{% trans 'Локації' %}</a>
       <a href="#">{% trans 'Відвідувачам' %}</a>
-      <a href="{% url 'heroes:list' %}"{% if request.resolver_match.app_name == 'heroes' %} class="active"{% endif %}>{% trans 'Герої не вмирають' %}</a>
+      <a href="{% url 'heroes:periods' %}"{% if request.resolver_match.app_name == 'heroes' %} class="active"{% endif %}>{% trans 'Герої не вмирають' %}</a>
       <a href="{% url 'library:list' %}"{% if request.resolver_match.app_name == 'library' %} class="active"{% endif %}>{% trans 'Бібліотека' %}</a>
 
       <form class="lang-switch" id="langSwitch" action="{% url 'set_language' %}" method="post">

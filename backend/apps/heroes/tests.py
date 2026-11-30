@@ -113,7 +113,7 @@ class HeroViewTests(TestCase):
         cls.hidden = Hero.objects.create(full_name='Ярошенко Олег Петрович', is_published=False)
 
     def test_list_returns_published_heroes(self):
-        response = self.client.get(reverse('heroes:list'))
+        response = self.client.get(reverse('heroes:list-2022'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Андрієнко Петро Іванович')
@@ -121,26 +121,26 @@ class HeroViewTests(TestCase):
         self.assertNotContains(response, 'Ярошенко Олег Петрович')
 
     def test_list_grouped_by_letter(self):
-        response = self.client.get(reverse('heroes:list'))
+        response = self.client.get(reverse('heroes:list-2022'))
 
         letters = [group['letter'] for group in response.context['groups']]
         self.assertEqual(letters, ['А', 'Б'])
 
     def test_list_search_filters_by_surname(self):
-        response = self.client.get(reverse('heroes:list'), {'q': 'андр'})
+        response = self.client.get(reverse('heroes:list-2022'), {'q': 'андр'})
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Андрієнко Петро Іванович')
         self.assertNotContains(response, 'Бондаренко Іван Сергійович')
 
     def test_list_search_without_results_shows_message(self):
-        response = self.client.get(reverse('heroes:list'), {'q': 'Неіснуючий'})
+        response = self.client.get(reverse('heroes:list-2022'), {'q': 'Неіснуючий'})
 
         self.assertContains(response, 'Нічого не знайдено')
         self.assertEqual(response.context['found_count'], 0)
 
     def test_list_handles_hero_without_photo(self):
-        response = self.client.get(reverse('heroes:list'))
+        response = self.client.get(reverse('heroes:list-2022'))
 
         self.assertContains(response, 'ph/no-photo.jpg')
 
@@ -217,9 +217,8 @@ class ThumbnailTests(TestCase):
 
         self.assertFalse(photo.thumb)
 
-
-class PeriodSwitcherTests(TestCase):
-    """Переключение между периодами 2014–2021 и 2022+."""
+class HeroPortalTests(TestCase):
+    """Портал раздела: сначала выбор периода, потом список."""
 
     @classmethod
     def setUpTestData(cls):
@@ -233,65 +232,86 @@ class PeriodSwitcherTests(TestCase):
             full_name='Схований Герой', period='2014', is_published=False,
         )
 
-    def test_default_period_is_2022(self):
-        response = self.client.get(reverse('heroes:list'))
+    def test_portal_shows_both_periods(self):
+        response = self.client.get(reverse('heroes:periods'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Меморіал Героїв')
+        self.assertContains(response, '2014 – 2021')
+        self.assertContains(response, 'АТО / ООС')
+        self.assertContains(response, '2022 – ....')
+        self.assertContains(response, 'Повномасштабне вторгнення')
+
+    def test_portal_links_to_period_lists(self):
+        response = self.client.get(reverse('heroes:periods'))
+
+        self.assertContains(response, reverse('heroes:list-2022'))
+        self.assertContains(response, reverse('heroes:list-2014'))
+
+    def test_portal_counts_ignore_unpublished(self):
+        response = self.client.get(reverse('heroes:periods'))
+
+        counts = {card['value']: card['count'] for card in response.context['periods']}
+        self.assertEqual(counts['2014'], 1)
+        self.assertEqual(counts['2022'], 1)
+
+    def test_portal_does_not_list_heroes(self):
+        response = self.client.get(reverse('heroes:periods'))
+
+        self.assertNotContains(response, 'Андрієнко Петро Іванович')
+
+    def test_list_2022_shows_only_2022(self):
+        response = self.client.get(reverse('heroes:list-2022'))
 
         self.assertEqual(response.context['period'], '2022')
         self.assertContains(response, 'Андрієнко Петро Іванович')
         self.assertNotContains(response, 'Агапій Олександр Петрович')
 
-    def test_period_2014_shows_only_2014(self):
-        response = self.client.get(reverse('heroes:list'), {'period': '2014'})
+    def test_list_2014_shows_only_2014(self):
+        response = self.client.get(reverse('heroes:list-2014'))
 
         self.assertEqual(response.context['period'], '2014')
         self.assertContains(response, 'Агапій Олександр Петрович')
         self.assertNotContains(response, 'Андрієнко Петро Іванович')
 
-    def test_period_counts_ignore_unpublished(self):
-        response = self.client.get(reverse('heroes:list'))
+    def test_list_has_link_back_to_portal(self):
+        response = self.client.get(reverse('heroes:list-2014'))
 
-        counts = {tab['value']: tab['count'] for tab in response.context['period_tabs']}
-        self.assertEqual(counts['2014'], 1)
-        self.assertEqual(counts['2022'], 1)
-
-    def test_tabs_mark_active_period(self):
-        response = self.client.get(reverse('heroes:list'), {'period': '2014'})
-
-        active = [tab['value'] for tab in response.context['period_tabs'] if tab['is_active']]
-        self.assertEqual(active, ['2014'])
-
-    def test_unknown_period_falls_back_to_default(self):
-        response = self.client.get(reverse('heroes:list'), {'period': '1999'})
-
-        self.assertEqual(response.context['period'], '2022')
+        self.assertContains(response, reverse('heroes:periods'))
 
     def test_empty_period_shows_message(self):
         Hero.objects.filter(period='2014').delete()
 
-        response = self.client.get(reverse('heroes:list'), {'period': '2014'})
+        response = self.client.get(reverse('heroes:list-2014'))
 
         self.assertTrue(response.context['period_is_empty'])
         self.assertContains(response, 'Записів за цей період ще немає')
 
     def test_search_stays_inside_period(self):
-        response = self.client.get(reverse('heroes:list'), {'period': '2014', 'q': 'Андрієнко'})
+        response = self.client.get(
+            reverse('heroes:list-2014'), {'q': 'Андрієнко'},
+        )
 
         self.assertEqual(response.context['found_count'], 0)
 
-    def test_search_form_keeps_period(self):
-        response = self.client.get(reverse('heroes:list'), {'period': '2014'})
+    def test_legacy_period_query_redirects_to_list(self):
+        response = self.client.get(reverse('heroes:periods'), {'period': '2014'})
 
-        self.assertContains(response, 'name="period" value="2014"')
+        self.assertRedirects(response, reverse('heroes:list-2014'))
+
+    def test_unknown_period_returns_404(self):
+        response = self.client.get('/geroi/1999/')
+
+        self.assertEqual(response.status_code, 404)
 
     def test_detail_neighbours_stay_inside_period(self):
         response = self.client.get(self.hero_2014.get_absolute_url())
 
         self.assertEqual(response.context['period'], '2014')
-        # единственный герой периода — соседей нет
         self.assertIsNone(response.context['prev_hero'])
         self.assertIsNone(response.context['next_hero'])
 
-    def test_detail_back_link_keeps_period(self):
+    def test_detail_back_link_goes_to_own_period(self):
         response = self.client.get(self.hero_2014.get_absolute_url())
 
-        self.assertContains(response, reverse('heroes:list') + '?period=2014')
+        self.assertContains(response, reverse('heroes:list-2014'))

@@ -1,12 +1,29 @@
 """Представления раздела «Герої не вмирають»."""
 
 from django.db.models import Count
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
+from .constants import PERIOD_CARDS
 from .models import Hero
 
 # какой период открывается по умолчанию, если в адресе ничего не указано
 DEFAULT_PERIOD = Hero.Period.INVASION
+
+# маршруты списков по периодам
+PERIOD_ROUTES = {
+    Hero.Period.ATO: 'heroes:list-2014',
+    Hero.Period.INVASION: 'heroes:list-2022',
+}
+
+
+def period_url(value):
+    """Адрес списка героев выбранного периода."""
+    try:
+        return reverse(PERIOD_ROUTES[value])
+    except KeyError as error:
+        raise Http404('Невідомий період') from error
 
 
 def published_heroes(period=None):
@@ -22,12 +39,6 @@ def published_heroes(period=None):
     return queryset
 
 
-def resolve_period(value):
-    """Приводит параметр из адреса к известному периоду."""
-    valid = {choice for choice, _ in Hero.Period.choices}
-    return value if value in valid else DEFAULT_PERIOD
-
-
 def period_counts():
     """Сколько опубликованных героев в каждом периоде."""
     # order_by() обязателен: иначе Meta.ordering попадает в GROUP BY
@@ -41,18 +52,21 @@ def period_counts():
     return {row['period']: row['total'] for row in rows}
 
 
-def period_tabs(active):
-    """Вкладки переключения периодов для шаблона."""
+def period_cards():
+    """Карточки выбора периода для портала раздела."""
     counts = period_counts()
-    return [
-        {
+    cards = []
+    for value, label in Hero.Period.choices:
+        meta = PERIOD_CARDS.get(value, {})
+        cards.append({
             'value': value,
             'label': label,
+            'years': meta.get('years', label),
+            'subtitle': meta.get('subtitle', ''),
             'count': counts.get(value, 0),
-            'is_active': value == active,
-        }
-        for value, label in Hero.Period.choices
-    ]
+            'url': period_url(value),
+        })
+    return cards
 
 
 def group_by_letter(heroes):
@@ -69,10 +83,22 @@ def group_by_letter(heroes):
     return groups
 
 
-def hero_list(request):
+def hero_portal(request):
+    """Портал раздела: выбор периода войны перед списком героев."""
+    # старая ссылка вида ?period=2022 ведёт сразу на список
+    legacy = (request.GET.get('period') or '').strip()
+    if legacy in PERIOD_ROUTES:
+        return redirect(period_url(legacy))
+
+    return render(request, 'heroes/hero_portal.html', {'periods': period_cards()})
+
+
+def hero_list(request, period):
     """Список героев выбранного периода с поиском и алфавитным указателем."""
+    if period not in PERIOD_ROUTES:
+        raise Http404('Невідомий період')
+
     query = (request.GET.get('q') or '').strip()
-    period = resolve_period((request.GET.get('period') or '').strip())
 
     heroes = list(published_heroes(period))
 
@@ -81,8 +107,8 @@ def hero_list(request):
         heroes = [h for h in heroes if needle in (h.full_name or '').casefold()]
 
     groups = group_by_letter(heroes)
-    tabs = period_tabs(period)
-    period_total = next((tab['count'] for tab in tabs if tab['is_active']), 0)
+    counts = period_counts()
+    period_total = counts.get(period, 0)
 
     context = {
         'groups': groups,
@@ -91,7 +117,8 @@ def hero_list(request):
         'query': query,
         'found_count': len(heroes),
         'period': period,
-        'period_tabs': tabs,
+        'period_label': dict(Hero.Period.choices)[period],
+        'period_url': period_url(period),
         'period_total': period_total,
         'period_is_empty': period_total == 0,
     }
@@ -122,5 +149,7 @@ def hero_detail(request, slug):
         'prev_hero': prev_hero,
         'next_hero': next_hero,
         'period': hero.period,
+        'period_label': dict(Hero.Period.choices)[hero.period],
+        'period_url': period_url(hero.period),
     }
     return render(request, 'heroes/hero_detail.html', context)

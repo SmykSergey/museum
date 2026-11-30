@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{% trans 'Меморіал Героїв' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{% trans 'Герої не вмирають: пам’ять про захисників Одещини. Оберіть період війни.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/geroi.css' %}">
+{% endblock %}
+
+{% block body_class %}geroi-page{% endblock %}
+
+{% block content %}
+<section class="memorial-portal">
+  <div class="memorial-portal-inner">
+    <p class="memorial-logo">{% trans 'Одеський історико-краєзнавчий музей' %}</p>
+    <h1 class="memorial-title">{% trans 'Меморіал Героїв' %}</h1>
+    <div class="memorial-line" aria-hidden="true"></div>
+    <p class="memorial-lead">{% trans 'Оберіть період війни' %}</p>
+
+    <nav class="memorial-cards" aria-label="{% trans 'Періоди війни' %}">
+      {% for period in periods %}
+        <a href="{{ period.url }}" class="memorial-card">
+          <span class="memorial-card-years">{{ period.years }}</span>
+          <span class="memorial-card-sub">{{ period.subtitle }}</span>
+          <span class="memorial-card-count">
+            {% if period.count %}
+              {{ period.count }} {{ period.count|plural_uk:'герой,герої,героїв' }}
+            {% else %}
+              {% trans 'Записи ще не додані' %}
+            {% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+</section>
+
+<footer class="geroi-footer">
+  <p>{% trans "ПАМ'ЯТАЄМО КОЖНОГО" %}</p>
+</footer>
+{% endblock %}
