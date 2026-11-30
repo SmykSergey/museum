@@ -621,3 +621,71 @@ a.proc-year-btn {
     margin-top: 8px;
     line-height: 1.4;
 }
+
+/* ---- переключатель периодов в разделе героев ---- */
+
+.period-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 1500px;
+    margin: 22px auto 0;
+    padding: 0 20px;
+}
+
+.period-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(43, 43, 43, 0.35);
+    background: transparent;
+    color: #2b2620;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.2;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.period-tab:hover {
+    border-color: #731C1E;
+    color: #731C1E;
+}
+
+.period-tab.is-active {
+    background: #731C1E;
+    border-color: #731C1E;
+    color: #fff;
+}
+
+.period-tab:focus-visible {
+    outline: 2px solid #731C1E;
+    outline-offset: 3px;
+}
+
+.period-tab-count {
+    font-size: 14px;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+    .period-switch {
+        gap: 10px;
+        margin-top: 18px;
+        padding: 0 16px;
+    }
+
+    .period-tab {
+        font-size: 14px;
+        padding: 9px 16px;
+    }
+
+    .period-tab-count {
+        font-size: 13px;
+    }
+}

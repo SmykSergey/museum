@@ -15,17 +15,29 @@
     <h1 class="geroi-title">{% trans 'Герої не вмирають!' %}<br>{% trans 'Одещина' %}</h1>
 
     <form class="geroi-search" method="get" action="{% url 'heroes:list' %}" role="search">
+      <input type="hidden" name="period" value="{{ period }}">
       <input type="text" id="searchInput" name="q" value="{{ query }}"
              placeholder="{% trans 'Введіть прізвище' %}"
              aria-label="{% trans 'Пошук за прізвищем' %}" autocomplete="off">
       {% if query %}
-        <a class="search-reset" id="searchReset" href="{% url 'heroes:list' %}">{% trans 'скинути' %}</a>
+        <a class="search-reset" id="searchReset" href="{% url 'heroes:list' %}?period={{ period }}">{% trans 'скинути' %}</a>
       {% endif %}
       <button type="submit" aria-label="{% trans 'Знайти' %}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </button>
     </form>
   </div>
+
+  <nav class="period-switch" aria-label="{% trans 'Період' %}">
+    {% for tab in period_tabs %}
+      <a class="period-tab{% if tab.is_active %} is-active{% endif %}"
+         href="{% url 'heroes:list' %}?period={{ tab.value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+         {% if tab.is_active %}aria-current="page"{% endif %}>
+        <span class="period-tab-label">{{ tab.label }}</span>
+        {% if tab.count %}<span class="period-tab-count">{{ tab.count }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
 </section>
 
 {% if letters %}
@@ -47,6 +59,8 @@
   <div id="statusMsg" class="status-msg"{% if groups %} hidden{% endif %}>
     {% if query %}
       {% trans 'Нічого не знайдено. Спробуйте інше прізвище.' %}
+    {% elif period_is_empty %}
+      {% trans 'Записів за цей період ще немає.' %}
     {% else %}
       {% trans 'Список героїв поки що порожній.' %}
     {% endif %}

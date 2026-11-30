@@ -14,7 +14,7 @@
 <section class="geroi-hero geroi-hero--detail">
   <div class="geroi-hero-inner">
     <h1 class="geroi-title">{% trans 'Герої не вмирають!' %}<br>{% trans 'Одещина' %}</h1>
-    <a href="{% url 'heroes:list' %}" class="back-button">{% trans 'Повернутися назад' %}</a>
+    <a href="{% url 'heroes:list' %}?period={{ period }}" class="back-button">{% trans 'Повернутися назад' %}</a>
   </div>
 </section>
 
