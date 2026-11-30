@@ -81,7 +81,8 @@ def hero_list(request):
         heroes = [h for h in heroes if needle in (h.full_name or '').casefold()]
 
     groups = group_by_letter(heroes)
-    period_total = sum(tab['count'] for tab in period_tabs(period) if tab['is_active'])
+    tabs = period_tabs(period)
+    period_total = next((tab['count'] for tab in tabs if tab['is_active']), 0)
 
     context = {
         'groups': groups,
@@ -90,7 +91,7 @@ def hero_list(request):
         'query': query,
         'found_count': len(heroes),
         'period': period,
-        'period_tabs': period_tabs(period),
+        'period_tabs': tabs,
         'period_total': period_total,
         'period_is_empty': period_total == 0,
     }
