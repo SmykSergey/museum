@@ -224,6 +224,27 @@ python manage.py build_kiosk --out /media/usb/kiosk --photos original
 
 Папку достаточно целиком скопировать на сенсорный стол.
 
+
+## Резервная копия базы
+
+Дамп снимается из контейнера и сжимается:
+
+```bash
+mkdir -p backups
+docker exec museum-postgres pg_dump -U museum -d museum --no-owner \
+  | gzip > backups/museum-$(date +%Y%m%d-%H%M).sql.gz
+```
+
+Восстановить (в пустую базу — проверено на 500 героях и 1003 фото):
+
+```bash
+zcat backups/museum-XXXX.sql.gz | \
+  docker exec -i museum-postgres psql -U museum -d museum
+```
+
+Фото в дамп не входят — они лежат в `media/` и переносятся отдельно
+(см. раздел «Фото героев»).
+
 ## Полезные команды
 
 ```bash
