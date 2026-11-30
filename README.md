@@ -227,7 +227,14 @@ python manage.py build_kiosk --out /media/usb/kiosk --photos original
 
 ## Резервная копия базы
 
-Дамп снимается из контейнера и сжимается:
+Одна команда — дамп с проверкой и ротацией (хранит 20 последних):
+
+```bash
+./scripts/db_dump.sh              # -> backups/museum-ГГГГММДД-ЧЧММ.sql.gz
+./scripts/db_dump.sh --keep 10    # оставить 10 последних
+```
+
+Или вручную:
 
 ```bash
 mkdir -p backups
