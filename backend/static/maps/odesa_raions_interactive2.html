@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Одеська область — карта районів</title>
+    <link rel="stylesheet" href="leaflet.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f0eb; }
+        #map { 
+            width: 100%; 
+            height: 100vh; 
+            background: #f3f0ee;
+        }
+        .legend {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            font-size: 13px;
+            min-width: 180px;
+            backdrop-filter: blur(4px);
+        }
+        .legend h4 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .legend-item:hover {
+            transform: translateX(4px);
+            opacity: 0.8;
+        }
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        .legend-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .legend-item.active {
+            background: rgba(0,0,0,0.08);
+            border-radius: 6px;
+            padding-left: 8px;
+            font-weight: 700;
+        }
+        .legend-item.inactive {
+            opacity: 0.4;
+        }
+        .reset-btn {
+            margin-top: 10px;
+            padding: 6px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            font-size: 12px;
+            color: #666;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .reset-btn:hover {
+            background: #f0f0f0;
+        }
+        .leaflet-popup-content {
+            font-size: 14px;
+            padding: 4px 0;
+        }
+        .leaflet-popup-content b {
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        
+        @media (max-width: 600px) {
+            .legend {
+                bottom: 15px;
+                right: 15px;
+                padding: 12px 16px;
+                font-size: 12px;
+                min-width: 140px;
+            }
+            .legend h4 { font-size: 12px; }
+            .legend-color { width: 14px; height: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    
+    <div class="legend" id="legend">
+        <h4>Райони Одеської області</h4>
+
+    </div>
+    
+    <script src="leaflet.min.js"></script>
+    <script src="geojson_data.js"></script>
+    
+    <script>
+        // Проверка загрузки данных
+        if (typeof geojsonData === 'undefined' || !geojsonData.features) {
+            document.getElementById('map').innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:20px;color:#666;">
+                    <div style="font-size:48px;">❌</div>
+                    <div style="font-size:18px;">Помилка завантаження даних</div>
+                    <div style="font-size:14px;">Перевірте файл geojson_data.js</div>
+                </div>
+            `;
+            throw new Error('❌ geojsonData не завантажено!');
+        }
+        
+        console.log('✅ Завантажено ' + geojsonData.features.length + ' районів Одеської області');
+        
+        // Цвета для районов
+        var colors = {
+            'Одеський': '#1f6f78',
+            'Подільський': '#c9a227',
+            'Березівський': '#b0592e',
+            'Роздільнянський': '#7a8b4e',
+            'Білгород-Дністровський': '#3b6ea5',
+            'Болградський': '#7d5a8c',
+            'Ізмаїльський': '#c4432b'
+        };
+        
+        // Функция для получения цвета района
+        function getColor(rayonName) {
+            for (var key in colors) {
+                if (colors.hasOwnProperty(key)) {
+                    if (rayonName && rayonName.indexOf(key) !== -1) {
+                        return colors[key];
+                    }
+                }
+            }
+            return '#9a9186';
+        }
+        
+        // Инициализация карты - НЕПОДВИЖНАЯ
+        var map = L.map('map', {
+            zoomControl: false,
+            dragging: false,
+            scrollWheelZoom: false,
+            touchZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            zoomAnimation: false,
+            fadeAnimation: false,
+            inertia: false,
+            attributionControl: false
+        }).setView([46.6, 30.2], 8);
+        
+        // Словарь для хранения слоев по районам
+        var layersByKey = {};
+        var allLayers = [];
+        
+        // Добавляем слои
+        var layer = L.geoJSON(geojsonData, {
+            style: function(feature) {
+                var name = feature.properties && feature.properties.rayon ? feature.properties.rayon : '';
+                return {
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: getColor(name),
+                    fillOpacity: 0.85,
+                    smoothFactor: 1
+                };
+            },
+            onEachFeature: function(feature, layer) {
+                var name = feature.properties && feature.properties.rayon ? feature.properties.rayon : 'Невідомий район';
+                
+                // Сохраняем слой
+                allLayers.push(layer);
+                if (!layersByKey[name]) {
+                    layersByKey[name] = [];
+                }
+                layersByKey[name].push(layer);
+                
+                // Клик для фильтрации
+                layer.on('click', function(e) {
+                    filterByRaion(name);
+                });
+                
+                // При наведении подсвечиваем
+                layer.on('mouseover', function() {
+                    this.setStyle({ 
+                        weight: 3.5, 
+                        fillOpacity: 1,
+                        color: '#ffd700'
+                    });
+                    this.bringToFront();
+                    if (this._path) {
+                        this._path.style.cursor = 'pointer';
+                    }
+                });
+                
+                layer.on('mouseout', function() {
+                    this.setStyle({ 
+                        weight: 2, 
+                        fillOpacity: 0.85,
+                        color: '#ffffff'
+                    });
+                });
+            }
+        }).addTo(map);
+        
+        // Автоматический зум по границам
+        if (layer.getBounds().isValid()) {
+            map.fitBounds(layer.getBounds(), { 
+                padding: [30, 30],
+                maxZoom: 10
+            });
+        }
+        
+        // Функция фильтрации по району
+        function filterByRaion(raionName) {
+            console.log('🔍 Фільтр: ' + raionName);
+            
+            // Сбрасываем все стили
+            for (var i = 0; i < allLayers.length; i++) {
+                var l = allLayers[i];
+                l.setStyle({
+                    weight: 2,
+                    fillOpacity: 0.85,
+                    opacity: 1,
+                    color: '#ffffff'
+                });
+            }
+            
+            // Подсвечиваем выбранный район
+            var found = false;
+            for (var key in layersByKey) {
+                if (layersByKey.hasOwnProperty(key)) {
+                    if (key === raionName) {
+                        var layers = layersByKey[key];
+                        for (var j = 0; j < layers.length; j++) {
+                            var l = layers[j];
+                            l.setStyle({
+                                weight: 4,
+                                fillOpacity: 0.95,
+                                opacity: 1,
+                                color: '#ffd700'
+                            });
+                            l.bringToFront();
+                        }
+                        found = true;
+                        
+                        // Центрируем на районе
+                        var bounds = L.latLngBounds();
+                        for (var j = 0; j < layers.length; j++) {
+                            bounds.extend(layers[j].getBounds());
+                        }
+                        if (bounds.isValid()) {
+                            map.fitBounds(bounds, { padding: [40, 40] });
+                        }
+                    }
+                }
+            }
+            
+            // Обновляем легенду
+            var items = document.querySelectorAll('.legend-item');
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var name = item.getAttribute('data-raion');
+                if (name === raionName) {
+                    item.className = 'legend-item active';
+                } else {
+                    item.className = 'legend-item inactive';
+                }
+            }
+            
+            // Отправляем сообщение в родительский iframe
+            if (window.parent) {
+                window.parent.postMessage({ 
+                    type: 'filterByRaion', 
+                    raion: raionName 
+                }, '*');
+            }
+            
+            if (!found) {
+                console.warn('⚠️ Район не знайдено: ' + raionName);
+            }
+        }
+        
+
+        
+        // Создаем легенду
+        var legendEl = document.getElementById('legend');
+        for (var name in colors) {
+            if (colors.hasOwnProperty(name)) {
+                var color = colors[name];
+                var item = document.createElement('div');
+                item.className = 'legend-item';
+                item.setAttribute('data-raion', name);
+                item.innerHTML = `
+                    <span class="legend-color" style="background:${color}"></span>
+                    <span class="legend-name">${name}</span>
+                `;
+                // Клик по легенде - фильтрация
+                (function(raion) {
+                    item.addEventListener('click', function() {
+                        filterByRaion(raion);
+                    });
+                })(name);
+                legendEl.appendChild(item);
+            }
+        }
+        
+        // Декоративные маркеры Одессы
+        L.circleMarker([46.4825, 30.7233], {
+            radius: 15,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: 'transparent',
+            fillOpacity: 0,
+            opacity: 0.9
+        }).addTo(map);
+        
+        L.circleMarker([46.4825, 30.7233], {
+            radius: 9,
+            color: '#1c2b2c',
+            weight: 3,
+            fillColor: '#ffffff',
+            fillOpacity: 1
+        }).addTo(map);
+        
+        console.log('✅ Карта завантажена!');
+        console.log('📊 Районів: ' + geojsonData.features.length);
+        console.log('🎨 Кольорів: ' + Object.keys(colors).length);
+        
+        // Обработка сообщений от дочернего окна (если нужно)
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'filterByRaion') {
+                filterByRaion(event.data.raion);
+            }
+        });
+    </script>
+</body>
+</html>

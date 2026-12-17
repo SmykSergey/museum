@@ -979,3 +979,30 @@ main {
         font-size: 20px;
     }
 }
+
+/* ===================== ПОПЕРЕДНІЙ ПЕРЕГЛЯД (адмінка) ====================== */
+
+.preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 20px;
+    padding: 10px 18px;
+    background: #2b3a4a;
+    color: #f5f3ef;
+    font-family: 'Open Sans', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.preview-bar a {
+    color: #f5f3ef;
+    text-decoration: underline;
+}
+
+.preview-bar a:hover,
+.preview-bar a:focus {
+    color: #ffffff;
+}

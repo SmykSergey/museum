@@ -163,6 +163,209 @@ class HeroViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+class HeroBranchMapTests(TestCase):
+    """Фильтр по роду войск и карта районов на странице периода."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.zsu = Branch.objects.create(name='Збройні Сили України', order=10)
+        cls.guard = Branch.objects.create(name='Національна гвардія України', order=20)
+        cls.alpha = Hero.objects.create(
+            full_name='Андрієнко Петро Іванович', branch=cls.zsu,
+            period='2022', birth_raion='Одеський',
+        )
+        cls.beta = Hero.objects.create(
+            full_name='Бондаренко Іван Сергійович', branch=cls.guard,
+            period='2022', birth_raion='Ізмаїльський',
+        )
+        cls.old = Hero.objects.create(
+            full_name='Вовк Олег Петрович', branch=cls.zsu, period='2014',
+        )
+        cls.hidden = Hero.objects.create(
+            full_name='Ярошенко Олег Петрович', branch=cls.zsu,
+            period='2022', is_published=False,
+        )
+
+    def test_branch_filter_shows_only_selected_branch(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'), {'branch': self.guard.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['selected_branch'], self.guard)
+        self.assertContains(response, 'Бондаренко Іван Сергійович')
+        self.assertNotContains(response, 'Андрієнко Петро Іванович')
+        self.assertNotContains(response, 'Ярошенко Олег Петрович')
+
+    def test_branch_filter_and_search_work_together(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'),
+            {'branch': self.zsu.pk, 'q': 'Петро'},
+        )
+
+        self.assertEqual(response.context['found_count'], 1)
+        self.assertContains(response, 'Андрієнко Петро Іванович')
+        self.assertNotContains(response, 'Бондаренко Іван Сергійович')
+
+    def test_branch_counts_only_published_heroes_of_period(self):
+        response = self.client.get(reverse('heroes:period-2022'))
+
+        totals = {
+            item['id']: item['total'] for item in response.context['branch_filters']
+        }
+        self.assertEqual(totals, {self.zsu.pk: 1, self.guard.pk: 1})
+
+    def test_branch_without_heroes_in_period_is_still_listed(self):
+        other = Branch.objects.create(name='Служба безпеки України', order=30)
+        Hero.objects.create(
+            full_name='Тільки у 2014 році', branch=other, period='2014',
+        )
+
+        response = self.client.get(reverse('heroes:period-2022'))
+
+        totals = {
+            item['id']: item['total'] for item in response.context['branch_filters']
+        }
+        self.assertEqual(totals[other.pk], 0)
+
+    def test_unknown_branch_is_ignored(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'), {'branch': '999999'},
+        )
+
+        self.assertIsNone(response.context['selected_branch'])
+        self.assertContains(response, 'Андрієнко Петро Іванович')
+        self.assertContains(response, 'Бондаренко Іван Сергійович')
+
+    def test_branch_filter_with_empty_search_shows_message(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'),
+            {'branch': self.zsu.pk, 'q': 'Неіснуючий'},
+        )
+
+        self.assertEqual(response.context['found_count'], 0)
+        self.assertContains(response, 'Нічого не знайдено')
+
+    def test_results_page_has_no_map_or_branch_panel(self):
+        response = self.client.get(reverse('heroes:list-2022'))
+
+        self.assertNotContains(response, 'id="geroiMapFrame"')
+        self.assertNotContains(response, 'geroi-branch-list')
+
+
+class HeroPeriodLandingTests(TestCase):
+    """Страница периода: алфавит, рода войск и карта без списка героев."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.zsu = Branch.objects.create(name='Збройні Сили України', order=10)
+        cls.guard = Branch.objects.create(name='Національна гвардія України', order=20)
+        cls.alpha = Hero.objects.create(
+            full_name='Андрієнко Петро Іванович', branch=cls.zsu,
+            period='2022', birth_raion='Одеський',
+        )
+        cls.beta = Hero.objects.create(
+            full_name='Бондаренко Іван Сергійович', branch=cls.guard,
+            period='2022', birth_raion='Ізмаїльський',
+        )
+        cls.hidden = Hero.objects.create(
+            full_name='Ярошенко Олег Петрович', branch=cls.zsu,
+            period='2022', is_published=False,
+        )
+
+    def test_2022_landing_has_controls_but_no_hero_list(self):
+        response = self.client.get(reverse('heroes:period-2022'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Пошук за алфавітом')
+        self.assertContains(response, 'Рід військ')
+        self.assertContains(response, 'Район народження')
+        self.assertContains(response, 'id="geroiMapFrame"')
+        self.assertNotContains(response, 'Андрієнко Петро Іванович')
+        self.assertNotContains(response, 'hero-card')
+        self.assertNotContains(response, 'id="searchInput"')
+
+    def test_2014_landing_has_alphabet_branches_and_map_without_heroes(self):
+        response = self.client.get(reverse('heroes:period-2014'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Пошук за алфавітом')
+        self.assertContains(response, 'Рід військ')
+        self.assertContains(response, 'Район народження')
+        self.assertContains(response, 'Збройні Сили України')
+        self.assertContains(response, 'Національна гвардія України')
+        self.assertContains(response, '?letter=А')
+        self.assertContains(response, 'id="geroiMapFrame"')
+        self.assertContains(response, 'Записів за цей період ще немає')
+        self.assertNotContains(response, 'Андрієнко Петро Іванович')
+
+        totals = {
+            item['id']: item['total'] for item in response.context['branch_filters']
+        }
+        self.assertEqual(totals, {self.zsu.pk: 0, self.guard.pk: 0})
+
+    def test_letter_branch_and_map_links_open_filtered_list(self):
+        response = self.client.get(reverse('heroes:period-2022'))
+        list_url = reverse('heroes:list-2022')
+
+        self.assertContains(response, '%s?letter=А' % list_url)
+        self.assertContains(response, '%s?branch=%s' % (list_url, self.zsu.pk))
+        self.assertContains(response, 'data-results-url="%s"' % list_url)
+
+    def test_landing_links_back_to_period_portal(self):
+        response = self.client.get(reverse('heroes:period-2022'))
+
+        self.assertContains(response, reverse('heroes:periods'))
+
+    def test_assets_have_version_to_bypass_browser_cache(self):
+        response = self.client.get(reverse('heroes:period-2022'))
+
+        self.assertContains(response, 'css/geroi.css?v=')
+        self.assertContains(response, 'js/geroi.js?v=')
+
+    def test_branch_counts_and_results_counter_are_not_rendered(self):
+        landing = self.client.get(reverse('heroes:period-2022'))
+        results = self.client.get(
+            reverse('heroes:list-2022'), {'raion': 'Одеський район'},
+        )
+
+        self.assertNotContains(landing, 'geroi-branch-count')
+        self.assertNotContains(results, 'Знайдено')
+        self.assertNotContains(results, 'Обрано')
+
+    def test_letter_filter_returns_only_that_letter(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'), {'letter': 'А'},
+        )
+
+        self.assertEqual(response.context['selected_letter'], 'А')
+        self.assertContains(response, 'Андрієнко Петро Іванович')
+        self.assertNotContains(response, 'Бондаренко Іван Сергійович')
+
+    def test_raion_filter_accepts_map_suffix(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'), {'raion': 'Одеський район'},
+        )
+
+        self.assertEqual(response.context['selected_raion'], 'Одеський')
+        self.assertContains(response, 'Андрієнко Петро Іванович')
+        self.assertNotContains(response, 'Бондаренко Іван Сергійович')
+
+    def test_empty_letter_filter_shows_message(self):
+        response = self.client.get(
+            reverse('heroes:list-2022'), {'letter': 'Я'},
+        )
+
+        self.assertEqual(response.context['found_count'], 0)
+        self.assertContains(response, 'На цю літеру записів немає')
+
+    def test_results_page_links_back_to_period_page(self):
+        response = self.client.get(reverse('heroes:list-2022'))
+
+        self.assertContains(response, 'href="%s"' % reverse('heroes:period-2022'))
+        self.assertNotContains(response, 'id="geroiMapFrame"')
+
+
 class ThumbnailTests(TestCase):
     """Миниатюры для карточек списков: 500 полноразмерных фото — слишком много."""
 
@@ -242,11 +445,11 @@ class HeroPortalTests(TestCase):
         self.assertContains(response, '2022 – ....')
         self.assertContains(response, 'Повномасштабне вторгнення')
 
-    def test_portal_links_to_period_lists(self):
+    def test_portal_links_to_period_pages(self):
         response = self.client.get(reverse('heroes:periods'))
 
-        self.assertContains(response, reverse('heroes:list-2022'))
-        self.assertContains(response, reverse('heroes:list-2014'))
+        self.assertContains(response, reverse('heroes:period-2022'))
+        self.assertContains(response, reverse('heroes:period-2014'))
 
     def test_portal_counts_ignore_unpublished(self):
         response = self.client.get(reverse('heroes:periods'))
@@ -274,10 +477,10 @@ class HeroPortalTests(TestCase):
         self.assertContains(response, 'Агапій Олександр Петрович')
         self.assertNotContains(response, 'Андрієнко Петро Іванович')
 
-    def test_list_has_link_back_to_portal(self):
+    def test_list_has_link_back_to_period_page(self):
         response = self.client.get(reverse('heroes:list-2014'))
 
-        self.assertContains(response, reverse('heroes:periods'))
+        self.assertContains(response, reverse('heroes:period-2014'))
 
     def test_empty_period_shows_message(self):
         Hero.objects.filter(period='2014').delete()
@@ -294,10 +497,10 @@ class HeroPortalTests(TestCase):
 
         self.assertEqual(response.context['found_count'], 0)
 
-    def test_legacy_period_query_redirects_to_list(self):
+    def test_legacy_period_query_redirects_to_period_page(self):
         response = self.client.get(reverse('heroes:periods'), {'period': '2014'})
 
-        self.assertRedirects(response, reverse('heroes:list-2014'))
+        self.assertRedirects(response, reverse('heroes:period-2014'))
 
     def test_unknown_period_returns_404(self):
         response = self.client.get('/geroi/1999/')

@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
 {% block title %}{{ exhibit.title }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
 {% block meta_description %}{{ exhibit.summary|default:exhibit.title|truncatechars:180 }}{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/exhibit.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/exhibit.css' %}">
 {% endblock %}
 
 {% block content %}

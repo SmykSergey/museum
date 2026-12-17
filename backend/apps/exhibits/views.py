@@ -2,6 +2,8 @@
 
 from django.views.generic import DetailView
 
+from apps.core.preview import is_preview_request
+
 from .models import Exhibit
 
 
@@ -13,7 +15,10 @@ class ExhibitDetailView(DetailView):
     context_object_name = 'exhibit'
 
     def get_queryset(self):
-        return Exhibit.objects.filter(is_published=True)
+        queryset = Exhibit.objects.all()
+        if not is_preview_request(self.request):
+            queryset = queryset.filter(is_published=True)
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -4,11 +4,13 @@ from django.contrib import admin
 from django.utils.html import format_html
 from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_mixins import PreviewAdminMixin
+
 from .models import Event
 
 
 @admin.register(Event)
-class EventAdmin(TabbedTranslationAdmin):
+class EventAdmin(PreviewAdminMixin, TabbedTranslationAdmin):
     list_display = ('preview', 'title', 'starts_at', 'location', 'state', 'is_published')
     list_display_links = ('preview', 'title')
     list_editable = ('is_published',)

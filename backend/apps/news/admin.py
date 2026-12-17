@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.utils.html import format_html
 from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_mixins import PreviewAdminMixin
+
 from .models import NewsItem, NewsPhoto
 
 
@@ -27,7 +29,7 @@ class NewsPhotoInline(admin.TabularInline):
 
 
 @admin.register(NewsItem)
-class NewsItemAdmin(TabbedTranslationAdmin):
+class NewsItemAdmin(PreviewAdminMixin, TabbedTranslationAdmin):
     list_display = ('preview', 'title', 'photos_count', 'published_at', 'is_published')
     list_display_links = ('preview', 'title')
     list_editable = ('is_published',)

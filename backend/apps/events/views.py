@@ -2,6 +2,8 @@
 
 from django.views.generic import DetailView, ListView
 
+from apps.core.preview import is_preview_request
+
 from .models import Event
 
 
@@ -37,7 +39,10 @@ class EventDetailView(DetailView):
     context_object_name = 'event'
 
     def get_queryset(self):
-        return Event.objects.published().select_related('location')
+        queryset = Event.objects.select_related('location')
+        if not is_preview_request(self.request):
+            queryset = queryset.published()
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

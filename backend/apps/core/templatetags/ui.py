@@ -1,8 +1,30 @@
 """Мелкие шаблонные фильтры для интерфейса."""
 
+import os
+
 from django import template
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 
 register = template.Library()
+
+
+@register.simple_tag
+def static_v(path):
+    """Адрес статического файла с версией по времени изменения.
+
+    В dev-режиме браузер может держать старый CSS/JS в кэше. Параметр
+    ``?v=<mtime>`` меняет адрес после правки файла, и страница сразу
+    подхватывает новую версию без жёсткого обновления.
+    """
+    url = static(path)
+    file_path = finders.find(path)
+    if file_path:
+        try:
+            url += '?v=%s' % int(os.path.getmtime(file_path))
+        except OSError:
+            pass
+    return url
 
 
 @register.filter

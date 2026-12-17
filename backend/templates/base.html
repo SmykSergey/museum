@@ -1,15 +1,25 @@
-{% load static i18n %}<!DOCTYPE html>
+{% load static i18n ui %}<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Одеський історико-краєзнавчий музей{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}Одеський історико-краєзнавчий музей: новини, події, локації, віртуальні екскурсії.{% endblock %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+  {% if is_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <link rel="stylesheet" href="{% static_v 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/pages.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+
+{% if is_preview %}
+<div class="preview-bar" role="status">
+  <span><strong>Попередній перегляд.</strong> Сторінка відкрита в режимі перегляду для адміністратора.</span>
+  {% if preview_back_url %}
+    <a href="{{ preview_back_url }}">← Повернутися до редагування</a>
+  {% endif %}
+</div>
+{% endif %}
 
 <header class="site-header">
   <div class="header-inner">
@@ -56,7 +66,7 @@
 
 {% block footer %}{% endblock %}
 
-<script src="{% static 'js/geroi.js' %}"></script>
+<script src="{% static_v 'js/geroi.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

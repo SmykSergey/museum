@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
 {% block title %}{{ hero.full_name }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
 {% block meta_description %}{{ hero.full_name }} — {% trans 'Герої не вмирають. Одещина' %}.{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/geroi.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/geroi.css' %}">
 {% endblock %}
 
 {% block body_class %}geroi-page geroi-detail-body{% endblock %}
@@ -14,11 +14,26 @@
 <section class="geroi-hero geroi-hero--detail">
   <div class="geroi-hero-inner">
     <h1 class="geroi-title">{% trans 'Герої не вмирають!' %}<br>{% trans 'Одещина' %}</h1>
-    <a href="{{ period_url }}" class="back-button">{% trans 'Повернутися назад' %}</a>
+    <a href="{{ back_url }}" class="back-button">{% trans 'Повернутися назад' %}</a>
   </div>
 </section>
 
 <main class="detail-wrap">
+  {% if prev_hero and next_hero %}
+    <div class="detail-nav" id="detailNav">
+      <a href="{{ prev_hero.get_absolute_url }}" id="prevHero" class="nav-hero-btn nav-prev"
+         title="{{ prev_hero.full_name }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        {% trans 'Попередній' %}
+      </a>
+      <a href="{{ next_hero.get_absolute_url }}" id="nextHero" class="nav-hero-btn nav-next"
+         title="{{ next_hero.full_name }}">
+        {% trans 'Наступний' %}
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+  {% endif %}
+
   <div class="detail-card" id="detailCard">
     <div class="detail-photo-col">
       <div class="photo-frame">
@@ -56,20 +71,6 @@
     </div>
   {% endif %}
 
-  {% if prev_hero and next_hero %}
-    <div class="detail-nav" id="detailNav">
-      <a href="{{ prev_hero.get_absolute_url }}" id="prevHero" class="nav-hero-btn nav-prev"
-         title="{{ prev_hero.full_name }}">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        {% trans 'Попередній' %}
-      </a>
-      <a href="{{ next_hero.get_absolute_url }}" id="nextHero" class="nav-hero-btn nav-next"
-         title="{{ next_hero.full_name }}">
-        {% trans 'Наступний' %}
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </a>
-    </div>
-  {% endif %}
 </main>
 
 <div class="lightbox" id="lightbox" hidden>

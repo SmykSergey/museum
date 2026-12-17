@@ -2,6 +2,8 @@
 
 from django.views.generic import DetailView, ListView
 
+from apps.core.preview import is_preview_request
+
 from .models import NewsItem
 
 
@@ -25,8 +27,12 @@ class NewsDetailView(DetailView):
     context_object_name = 'item'
 
     def get_queryset(self):
-        # черновики по прямой ссылке тоже не показываем
-        return NewsItem.objects.published().prefetch_related('photos')
+        # черновики по прямой ссылке не показываем, но администратор
+        # может открыть их в режиме попереднього перегляду (?preview=1)
+        queryset = NewsItem.objects.prefetch_related('photos')
+        if not is_preview_request(self.request):
+            queryset = queryset.published()
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

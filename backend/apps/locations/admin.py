@@ -4,11 +4,13 @@ from django.contrib import admin
 from django.utils.html import format_html
 from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_mixins import PreviewAdminMixin
+
 from .models import Location
 
 
 @admin.register(Location)
-class LocationAdmin(TabbedTranslationAdmin):
+class LocationAdmin(PreviewAdminMixin, TabbedTranslationAdmin):
     list_display = ('preview', 'name', 'address', 'order', 'events_count', 'is_published')
     list_display_links = ('preview', 'name')
     list_editable = ('order', 'is_published')

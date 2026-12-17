@@ -1,9 +1,10 @@
 /**
- * Раздел «Герої не вмирають».
+ * Раздел «Герои не умирают».
  *
  * Список героев рендерится на сервере (Django-шаблон), поэтому скрипт только
  * улучшает готовую страницу:
- *   - мгновенный фильтр карточек прямо в DOM (без запросов к серверу);
+ *   - мгновенный фильтр карточек по фамилии прямо в DOM (без запросов);
+ *   - клик по району на карте открывает отдельную страницу списка героев;
  *   - запоминание позиции скролла и строки поиска при переходе к герою;
  *   - лайтбокс для фото на странице героя;
  *   - выпадающий переключатель языка.
@@ -36,11 +37,43 @@
     }
   }
 
-  /* ---------- поиск ---------- */
+  /* ---------- карта: клик по району → отдельная страница списка ---------- */
+
+  function normalizeRaion(name) {
+    // На карте районы подписаны с «район» («Одеський район»), в БД —
+    // только название («Одеський»). Приводим оба варианта к одному виду.
+    return String(name || "").replace(/район|р-н/ig, "").trim();
+  }
+
+  function setupMapNavigation() {
+    var frame = document.getElementById("geroiMapFrame");
+    if (!frame) return;
+
+    var resultsUrl = frame.getAttribute("data-results-url");
+    if (!resultsUrl) return;
+
+    var navigating = false;
+
+    window.addEventListener("message", function (event) {
+      if (event.origin !== window.location.origin) return;
+      if (!event.data || event.data.type !== "filterByRaion") return;
+      if (navigating) return;
+
+      var raion = normalizeRaion(event.data.raion);
+      if (!raion) return;
+
+      navigating = true;
+      var target = new URL(resultsUrl, window.location.origin);
+      target.searchParams.set("raion", raion);
+      window.location.href = target.toString();
+    });
+  }
+
+  /* ---------- поиск по фамилии на странице списка ---------- */
 
   function setupSearch() {
     var input = document.getElementById("searchInput");
-    var clear = document.getElementById("searchClear");
+    var clear = document.getElementById("searchReset");
     var sections = document.getElementById("heroSections");
     var statusMsg = document.getElementById("statusMsg");
     var alphabetBar = document.getElementById("alphabetBar");
@@ -205,5 +238,6 @@
     setupLangSwitch();
     setupLightbox();
     setupSearch();
+    setupMapNavigation();
   });
 })();

@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.utils.html import format_html
 from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_mixins import PreviewAdminMixin
+
 from .models import Branch, Hero, HeroPhoto
 
 
@@ -36,7 +38,7 @@ class BranchAdmin(TabbedTranslationAdmin):
 
 
 @admin.register(Hero)
-class HeroAdmin(TabbedTranslationAdmin):
+class HeroAdmin(PreviewAdminMixin, TabbedTranslationAdmin):
     list_display = ('thumb', 'full_name', 'rank_dates', 'branch', 'birth_raion', 'photos_count', 'is_published')
     list_display_links = ('thumb', 'full_name')
     list_filter = ('is_published', 'branch', 'birth_raion')

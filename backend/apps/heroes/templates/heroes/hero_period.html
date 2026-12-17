@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{% trans 'Герої не вмирають' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{% trans 'Герої не вмирають: оберіть літеру, рід військ або район на карті, щоб побачити героїв Одещини.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/geroi.css' %}">
+{% endblock %}
+
+{% block body_class %}geroi-page{% endblock %}
+
+{% block content %}
+<section class="geroi-hero">
+  <div class="geroi-back-row">
+    <a href="{% url 'heroes:periods' %}" class="back-button">← {% trans 'Оберіть інший період' %}</a>
+    <span class="geroi-period-label">{{ period_label }}</span>
+  </div>
+
+  <div class="geroi-hero-inner">
+    <h1 class="geroi-title">{% trans 'Герої не вмирають!' %}<br>{% trans 'Одещина' %}</h1>
+  </div>
+</section>
+
+<section class="geroi-explore geroi-explore--period" aria-label="{% trans 'Вибір героїв за алфавітом, родом військ і районом' %}">
+  <aside class="geroi-branch-panel">
+    <h2 class="geroi-panel-title">{% trans 'Пошук за алфавітом' %}</h2>
+    <nav class="geroi-alphabet" aria-label="{% trans 'Вибір літери' %}">
+      {% for item in alphabet %}
+        <a href="{{ list_url }}?letter={{ item.letter }}"
+           class="geroi-alphabet-btn{% if not item.count %} is-empty{% endif %}"
+           title="{% trans 'Записів' %}: {{ item.count }}"
+           aria-label="{{ item.letter }}, {% trans 'записів' %}: {{ item.count }}">{{ item.letter }}</a>
+      {% endfor %}
+    </nav>
+
+    <h2 class="geroi-panel-title geroi-panel-title--spaced">{% trans 'Рід військ' %}</h2>
+    <nav class="geroi-branch-list" aria-label="{% trans 'Вибір роду військ' %}">
+      <a href="{{ list_url }}" class="geroi-branch-btn">{% trans 'Усі роди військ' %}</a>
+      {% for item in branch_filters %}
+        <a href="{{ list_url }}?branch={{ item.id }}" class="geroi-branch-btn">{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="geroi-map-panel">
+    <div class="geroi-map-head">
+      <h2 class="geroi-panel-title">{% trans 'Район народження' %}</h2>
+      <p class="geroi-map-hint">{% trans 'Натисніть на район на карті, щоб побачити героїв, які народилися в ньому.' %}</p>
+    </div>
+    <div class="geroi-map-frame">
+      <iframe id="geroiMapFrame"
+              src="{% static 'maps/odesa_raions_interactive2.html' %}"
+              data-results-url="{{ list_url }}"
+              title="{% trans 'Карта районів Одеської області' %}"
+              loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+{% if period_is_empty %}
+  <p class="geroi-period-empty">{% trans 'Записів за цей період ще немає.' %}</p>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+<footer class="geroi-footer">
+  <p>{% trans "Пам'ятаємо кожного, хто віддав життя за Україну" %}</p>
+</footer>
+{% endblock %}
