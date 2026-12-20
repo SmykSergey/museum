@@ -4,7 +4,7 @@ from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -191,3 +191,18 @@ class AdminPreviewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'name="_preview"')
+
+
+@override_settings(DEBUG=False)
+class Custom404Tests(TestCase):
+    """Неизвестный URL отдаёт брендированную 404-страницу сайта."""
+
+    def test_unknown_url_renders_custom_404(self):
+        response = self.client.get('/no-such-page/')
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'Сторінку не знайдено', status_code=404)
+        self.assertContains(response, 'На головну', status_code=404)
+        self.assertContains(response, 'Герої не вмирають', status_code=404)
+        self.assertNotContains(response, 'Traceback', status_code=404)
+        self.assertTemplateUsed(response, '404.html')

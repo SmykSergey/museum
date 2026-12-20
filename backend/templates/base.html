@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Одеський історико-краєзнавчий музей{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}Одеський історико-краєзнавчий музей: новини, події, локації, віртуальні екскурсії.{% endblock %}">
+  {% block extra_head %}{% endblock %}
   {% if is_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <link rel="stylesheet" href="{% static_v 'css/style.css' %}">
   <link rel="stylesheet" href="{% static_v 'css/pages.css' %}">
@@ -29,16 +30,17 @@
     </a>
     <nav class="main-nav">
       <div class="nav-dropdown">
-        <a href="{% url 'pages:about' %}" class="has-dropdown{% if request.resolver_match.app_name == 'pages' %} active{% endif %}">{% trans 'Про музей' %} <span class="arrow">⌄</span></a>
+        <a href="{% url 'pages:about' %}" class="has-dropdown{% if request.resolver_match.app_name == 'pages' and request.resolver_match.url_name != 'visitors' or request.resolver_match.app_name == 'exhibits' or request.resolver_match.app_name == 'procurement' %} active{% endif %}">{% trans 'Про музей' %} <span class="arrow">⌄</span></a>
         <div class="nav-submenu">
           <a href="{% url 'pages:about' %}"{% if request.resolver_match.url_name == 'about' %} class="active"{% endif %}>{% trans 'Про музей' %}</a>
-          <a href="#">{% trans 'Запобігання корупції' %}</a>
+          <a href="{% url 'exhibits:list' %}"{% if request.resolver_match.app_name == 'exhibits' %} class="active"{% endif %}>{% trans 'Експозиція' %}</a>
+          <a href="{% url 'pages:anticorruption' %}"{% if request.resolver_match.url_name == 'anticorruption' %} class="active"{% endif %}>{% trans 'Запобігання корупції' %}</a>
           <a href="{% url 'procurement:list' %}"{% if request.resolver_match.app_name == 'procurement' %} class="active"{% endif %}>{% trans 'Державні закупівлі' %}</a>
         </div>
       </div>
       <a href="{% url 'events:list' %}"{% if request.resolver_match.app_name == 'events' %} class="active"{% endif %}>{% trans 'Події' %}</a>
       <a href="{% url 'locations:list' %}"{% if request.resolver_match.app_name == 'locations' %} class="active"{% endif %}>{% trans 'Локації' %}</a>
-      <a href="#">{% trans 'Відвідувачам' %}</a>
+      <a href="{% url 'pages:visitors' %}"{% if request.resolver_match.app_name == 'pages' and request.resolver_match.url_name == 'visitors' %} class="active"{% endif %}>{% trans 'Відвідувачам' %}</a>
       <a href="{% url 'heroes:periods' %}"{% if request.resolver_match.app_name == 'heroes' %} class="active"{% endif %}>{% trans 'Герої не вмирають' %}</a>
       <a href="{% url 'library:list' %}"{% if request.resolver_match.app_name == 'library' %} class="active"{% endif %}>{% trans 'Бібліотека' %}</a>
 

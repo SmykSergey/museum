@@ -1,42 +1,40 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
 {% block title %}{% trans 'Події' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
-{% block meta_description %}{% trans 'Найближчі події Одеського історико-краєзнавчого музею.' %}{% endblock %}
+{% block meta_description %}{% trans 'Екскурсії, лекції та творчі заняття в Одеському історико-краєзнавчому музеї.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/posts.css' %}">
+{% endblock %}
+
+{% block body_class %}posts-page{% endblock %}
 
 {% block content %}
-<section class="page-head">
-  <div class="page-head-inner">
-    <h1 class="page-title">{% trans 'Події' %}</h1>
-    <nav class="breadcrumbs">
-      <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a> / {% trans 'Події' %}
-    </nav>
-  </div>
-</section>
+<main class="posts">
+  <section class="posts-head">
+    <div class="posts-head-inner">
+      <h1 class="posts-title">{% trans 'Події' %}</h1>
+      <p class="posts-lede">{% trans 'Екскурсії, лекції та творчі заняття в Одеському історико-краєзнавчому музеї.' %}</p>
+    </div>
+  </section>
 
-<main class="page-wrap">
-  <p class="page-intro">{% trans 'Виставки, екскурсії та зустрічі, які відбудуться найближчим часом.' %}</p>
-
-  <div class="cards-grid">
+  <div class="posts-list">
     {% for event in events %}
-      <article class="info-card">
-        <a href="{{ event.get_absolute_url }}" class="card-image">
-          {% include 'includes/photo.html' with photo=event.photo alt=event.title %}
-        </a>
-        <div class="card-content">
-          <p class="card-date">{{ event.starts_at|date:"j F Y, H:i" }}</p>
-          <h3>{{ event.title }}</h3>
+      <a class="post-card" href="{{ event.get_absolute_url }}">
+        <span class="post-card-body">
+          <span class="post-card-top">
+            <span class="post-card-date">{{ event.starts_at|date:"d.m.Y" }} · {{ event.starts_at|date:"H:i" }}</span>
+          </span>
+          <span class="post-card-title">{{ event.title }}</span>
           {% if event.summary %}
-            <p>{{ event.summary|truncatechars:150 }}</p>
+            <span class="post-card-text">{{ event.summary|truncatechars:180 }}</span>
           {% endif %}
-          {% if event.location %}
-            <p class="card-date">{{ event.location.name }}{% if event.location.address %} — {{ event.location.address }}{% endif %}</p>
-          {% endif %}
-          <a href="{{ event.get_absolute_url }}" class="btn-details">{% trans 'Детальніше' %}</a>
-        </div>
-      </article>
+          <span class="post-card-more">{% trans 'Детальніше' %}</span>
+        </span>
+      </a>
     {% empty %}
-      <p class="empty-state">{% trans 'Найближчим часом подій не заплановано.' %}</p>
+      <p class="posts-empty">{% trans 'Найближчим часом подій не заплановано.' %}</p>
     {% endfor %}
   </div>
 

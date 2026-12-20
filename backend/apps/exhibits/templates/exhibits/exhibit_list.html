@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{% trans 'Експозиція' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{% trans 'Колекція Одеського історико-краєзнавчого музею: експонати за тематичними категоріями.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/visitors.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/anticorruption.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/exposition.css' %}">
+{% endblock %}
+
+{% block body_class %}ac-page expo-page{% endblock %}
+
+{% block content %}
+<main class="visitors">
+
+  <section class="v-head">
+    <div class="v-wrap">
+      <div>
+        <h1 class="v-title">{% trans 'Експозиція' %}</h1>
+        <p class="v-lede">{% trans 'Колекція музею знайомить з історією Одеси та Півдня України від античності до сучасності. Експонати впорядковано за тематичними зібраннями.' %}</p>
+      </div>
+      <nav class="v-breadcrumbs" aria-label="{% trans 'Навігаційний ланцюжок' %}">
+        <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a>
+        <span class="sep">/</span>
+        <a href="{% url 'pages:about' %}">{% trans 'Про музей' %}</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{% trans 'Експозиція' %}</span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="xp-tools" id="expoTools">
+    <div class="v-wrap">
+      <form class="xp-search" method="get" action="{% url 'exhibits:list' %}" role="search">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input type="search" name="q" value="{{ query }}"
+               placeholder="{% trans 'Пошук за назвою' %}"
+               aria-label="{% trans 'Пошук експоната за назвою' %}">
+      </form>
+      <div class="xp-cats" role="group" aria-label="{% trans 'Категорії' %}">
+        <a class="ac-year{% if not active_category %} is-active{% endif %}"
+           href="{% url 'exhibits:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+           {% if not active_category %}aria-current="true"{% endif %}>{% trans 'Усі' %}</a>
+        {% for category in categories %}
+          <a class="ac-year{% if active_category == category %} is-active{% endif %}"
+             href="?category={{ category|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+             {% if active_category == category %}aria-current="true"{% endif %}>{{ category }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="xp-section">
+    <div class="v-wrap">
+      <p class="xp-count">{{ total }} {{ total|plural_uk:'експонат,експонати,експонатів' }}</p>
+      <div class="xp-grid">
+        {% for exhibit in exhibits %}
+          <a class="xp-card" href="{{ exhibit.get_absolute_url }}">
+            <span class="xp-media">
+              {% include 'includes/photo.html' with photo=exhibit.image alt=exhibit.title %}
+            </span>
+            <span class="xp-body">
+              {% if exhibit.category %}<span class="xp-cat">{{ exhibit.category }}</span>{% endif %}
+              <span class="xp-title">{{ exhibit.title }}</span>
+              {% if exhibit.summary %}<span class="xp-text">{{ exhibit.summary|truncatechars:160 }}</span>{% endif %}
+              <span class="xp-more">{% trans 'Детальніше' %} <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
+        {% empty %}
+          <p class="xp-empty">{% trans 'Нічого не знайдено. Спробуйте іншу назву або категорію.' %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="xp-section-pager">
+        {% include 'includes/pagination.html' %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

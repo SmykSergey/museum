@@ -16,6 +16,11 @@ class Exhibit(models.Model):
                   'Можна залишити порожнім — згенерується з назви автоматично.',
     )
     title = models.CharField('назва', max_length=300)
+    category = models.CharField(
+        'категорія', max_length=100, blank=True,
+        help_text='Тематична категорія для фільтра на сторінці «Експозиція» '
+                  '(наприклад, «Зброя», «Археологія»).',
+    )
     summary = models.TextField(
         'короткий опис', blank=True, max_length=500,
         help_text='Показується в картці на сторінці «Про музей».',

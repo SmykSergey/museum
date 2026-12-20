@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{{ issue.display_title }} №{{ issue.number|stringformat:"02d" }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{% trans 'Зміст випуску «Вісника Одеського історико-краєзнавчого музею».' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/about.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/procurement.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/library.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/issue.css' %}">
+{% endblock %}
+
+{% block body_class %}about-page library-page issue-page{% endblock %}
+
+{% block content %}
+<main class="procurement issue">
+  <a href="{% url 'library:list' %}" class="issue-back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>
+    {% trans 'Бібліотека' %}
+  </a>
+
+  <div class="issue-hero">
+    <span class="issue-num">№{{ issue.number|stringformat:"02d" }}</span>
+    <div>
+      <h1 class="issue-title">{{ issue.display_title }}</h1>
+      <p class="issue-meta">
+        {% if issue.published_at %}{{ issue.published_at|date:"Y" }} · {% endif %}
+        {{ total_articles }} {{ total_articles|plural_uk:'стаття,статті,статей' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="proc-toolbar">
+    <div class="proc-toolbar-inner">
+      <form class="proc-search lib-search" method="get" action="{% url 'library:detail' issue.number %}" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" name="q" value="{{ query }}"
+               placeholder="{% trans 'Знайти статтю за назвою або автором' %}"
+               aria-label="{% trans 'Пошук статті' %}" autocomplete="off">
+      </form>
+      {% if issue.download_url %}
+        <a href="{{ issue.download_url }}" class="issue-download" target="_blank" rel="noopener">
+          {% trans 'Завантажити випуск' %}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="proc-archive">
+    <div class="proc-archive-head lib-head">
+      <div>
+        <p class="proc-eyebrow">{% trans 'Зміст випуску' %}</p>
+        <h2 class="proc-heading">{% trans 'Статті' %}</h2>
+      </div>
+      <p class="proc-total">
+        {% with count=articles|length %}
+          {{ count }} {{ count|plural_uk:'стаття,статті,статей' }}
+        {% endwith %}
+      </p>
+    </div>
+
+    {% if articles %}
+      <ol class="issue-list">
+        {% for article in articles %}
+          <li class="issue-article">
+            <a href="{{ article.download_url|default:'#' }}"
+               {% if article.download_url %}target="_blank" rel="noopener"{% endif %}>
+              <span class="issue-article-idx">{{ article.position|stringformat:"02d" }}</span>
+              <span class="issue-article-body">
+                <span class="issue-article-title">{{ article.title }}</span>
+                {% if article.author %}<span class="issue-article-author">{{ article.author }}</span>{% endif %}
+              </span>
+              <span class="issue-article-pages">{% if article.pages %}с. {{ article.pages }}{% endif %}</span>
+              <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="proc-empty">
+        {% if query %}
+          {% trans 'За вашим запитом статей не знайдено.' %}
+        {% else %}
+          {% trans 'Статті цього випуску незабаром з’являться.' %}
+        {% endif %}
+      </p>
+    {% endif %}
+
+    {% if prev_issue or next_issue %}
+      <nav class="issue-pager" aria-label="{% trans 'Інші випуски' %}">
+        {% if prev_issue %}
+          <a class="prev" href="{{ prev_issue.get_absolute_url }}">
+            <span class="issue-pager-label">← {% trans 'Попередній випуск' %}</span>
+            <span class="issue-pager-num">№{{ prev_issue.number|stringformat:"02d" }}</span>
+          </a>
+        {% endif %}
+        {% if next_issue %}
+          <a class="next" href="{{ next_issue.get_absolute_url }}">
+            <span class="issue-pager-label">{% trans 'Наступний випуск' %} →</span>
+            <span class="issue-pager-num">№{{ next_issue.number|stringformat:"02d" }}</span>
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

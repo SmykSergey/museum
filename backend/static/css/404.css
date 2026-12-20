@@ -1,0 +1,169 @@
+/* ===================== СТОРІНКА 404 ====================== */
+
+body.error-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.error404 {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 20px 140px;
+    font-family: "Open Sans", sans-serif;
+    text-align: center;
+}
+
+.error404-inner {
+    width: 100%;
+    max-width: 1060px;
+}
+
+.error404-line {
+    display: block;
+    width: 130px;
+    height: 1px;
+    margin: 0 auto 56px;
+    background: #B08A5B;
+}
+
+.error404-kicker {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #731C1E;
+    margin-bottom: 22px;
+}
+
+.error404-title {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #2B2B2B;
+    margin-bottom: 36px;
+}
+
+.error404-text {
+    font-size: 22px;
+    line-height: 1.5;
+    color: #6b6355;
+    margin-bottom: 52px;
+}
+
+/* ---- Кнопки ---- */
+
+.error404-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.error404-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 68px;
+    padding: 0 33px;
+    border-radius: 6px;
+    font-size: 21px;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.error404-btn--primary {
+    background: #731C1E;
+    color: #fff;
+    border: 1px solid #731C1E;
+    box-shadow: 0 8px 18px -8px rgba(115, 28, 30, 0.55);
+}
+
+.error404-btn--primary:hover {
+    background: #5e1517;
+    border-color: #5e1517;
+}
+
+.error404-btn--outline {
+    background: transparent;
+    color: #2B2B2B;
+    border: 1px solid rgba(43, 43, 43, 0.35);
+}
+
+.error404-btn--outline:hover {
+    border-color: #731C1E;
+    color: #731C1E;
+}
+
+.error404-btn:focus-visible,
+.error404-links a:focus-visible {
+    outline: 2px solid #731C1E;
+    outline-offset: 3px;
+}
+
+/* ---- «Можливо, ви шукали» ---- */
+
+.error404-suggest {
+    margin-top: 66px;
+    padding-top: 56px;
+    border-top: 1px solid rgba(43, 43, 43, 0.15);
+}
+
+.error404-suggest-label {
+    font-size: 18px;
+    color: #6b6355;
+    margin-bottom: 36px;
+}
+
+.error404-links {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px 44px;
+}
+
+.error404-links a {
+    font-size: 22px;
+    color: #731C1E;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid #B08A5B;
+    transition: border-color 0.2s ease;
+}
+
+.error404-links a:hover {
+    border-color: #731C1E;
+}
+
+/* ---- Нижня темна смуга ---- */
+
+.error404-footer {
+    height: 28px;
+    background: #2B2721;
+}
+
+/* ===================== ADAPTIVE ====================== */
+
+@media (max-width: 1000px) {
+    .error404 { padding: 80px 20px 100px; }
+    .error404-title { font-size: 48px; }
+    .error404-text { font-size: 19px; margin-bottom: 40px; }
+}
+
+@media (max-width: 600px) {
+    .error404 { padding: 56px 16px 72px; }
+    .error404-line { margin-bottom: 36px; }
+    .error404-kicker { font-size: 15px; margin-bottom: 16px; }
+    .error404-title { font-size: 34px; margin-bottom: 22px; }
+    .error404-text { font-size: 17px; margin-bottom: 32px; }
+    .error404-actions { flex-direction: column; align-items: stretch; }
+    .error404-btn { min-height: 56px; font-size: 18px; }
+    .error404-suggest { margin-top: 48px; padding-top: 36px; }
+    .error404-suggest-label { font-size: 16px; margin-bottom: 22px; }
+    .error404-links { gap: 12px 28px; }
+    .error404-links a { font-size: 19px; }
+}

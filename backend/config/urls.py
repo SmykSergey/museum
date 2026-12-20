@@ -16,7 +16,7 @@ urlpatterns = [
     path('news/', include('apps.news.urls')),
     path('events/', include('apps.events.urls')),
     path('locations/', include('apps.locations.urls')),
-    path('about/', include('apps.pages.urls')),
+    path('', include('apps.pages.urls')),
     path('exhibits/', include('apps.exhibits.urls')),
     path('library/', include('apps.library.urls')),
     path('procurement/', include('apps.procurement.urls')),
@@ -27,3 +27,5 @@ urlpatterns = [
 # Статику в dev-режиме отдаёт django.contrib.staticfiles, её сюда добавлять не нужно.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler404 = 'apps.core.views.page_not_found'

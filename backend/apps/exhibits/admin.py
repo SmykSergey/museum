@@ -11,15 +11,15 @@ from .models import Exhibit
 
 @admin.register(Exhibit)
 class ExhibitAdmin(PreviewAdminMixin, TabbedTranslationAdmin):
-    list_display = ('preview', 'title', 'order', 'is_published')
+    list_display = ('preview', 'title', 'category', 'order', 'is_published')
     list_display_links = ('preview', 'title')
     list_editable = ('order', 'is_published')
-    list_filter = ('is_published',)
-    search_fields = ('title', 'summary', 'body')
+    list_filter = ('is_published', 'category')
+    search_fields = ('title', 'summary', 'body', 'category')
     save_on_top = True
 
     fieldsets = (
-        ('Основне', {'fields': ('slug', 'title', 'summary', 'order', 'is_published')}),
+        ('Основне', {'fields': ('slug', 'title', 'category', 'summary', 'order', 'is_published')}),
         ('Опис', {'fields': ('body',)}),
         ('Фото', {'fields': ('image',)}),
     )

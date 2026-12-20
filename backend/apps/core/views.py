@@ -21,3 +21,8 @@ def home(request):
         'contacts': published_locations,
     }
     return render(request, 'core/home.html', context)
+
+
+def page_not_found(request, exception=None):
+    """Брендированная страница 404 (используется при DEBUG=False)."""
+    return render(request, '404.html', status=404)

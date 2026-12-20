@@ -175,6 +175,7 @@ ABOUT_MAP_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2747.1083
 # единственный готовый экспонат из макета
 EXHIBIT = {
     'title': 'Шолом типу «Моріон», XVII століття',
+    'category': 'Зброя',
     'image': 'ph/expo/morion.jpg',
     'summary': 'Колекція зброї музею',
     'body': '<p>Цей шолом є яскравим зразком європейського захисного озброєння пізнього Середньовіччя та початку Нового часу. Завдяки своєму високому гребеню та вигнутим полям, моріон не лише надійно захищав голову воїна, а й слугував символом статусу свого власника. Майстерне карбування на поверхні шолома свідчить про високий рівень ковальського мистецтва тієї епохи.</p>',
@@ -272,6 +273,7 @@ class Command(BaseCommand):
         exhibit, _ = Exhibit.objects.update_or_create(
             title=EXHIBIT['title'],
             defaults={
+                'category': EXHIBIT['category'],
                 'summary': EXHIBIT['summary'],
                 'body': EXHIBIT['body'],
                 'order': EXHIBIT['order'],

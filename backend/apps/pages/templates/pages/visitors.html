@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{% trans 'Відвідувачам' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{% trans 'Графік роботи, ціни на квитки, як дістатися, правила відвідування та контакти музею.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/about.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/visitors.css' %}">
+{% endblock %}
+
+{% block body_class %}about-page visitors-page{% endblock %}
+
+{% block content %}
+<main class="visitors">
+  <section class="v-head">
+    <div class="v-wrap">
+      <div>
+        <h1 class="v-title">{% trans 'Відвідувачам' %}</h1>
+        <p class="v-lede">{% trans 'Усе, що варто знати перед візитом до музею' %}</p>
+      </div>
+      <nav class="v-breadcrumbs" aria-label="{% trans 'Навігаційний ланцюжок' %}">
+        <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{% trans 'Відвідувачам' %}</span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="v-quick">
+    <div class="v-wrap v-quick-grid">
+      <a href="#schedule" class="v-card v-quick-item">
+        <span class="v-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+        <div>
+          <p class="v-quick-label">{% trans 'Графік роботи' %}</p>
+          {% if main_schedule %}
+            <p class="v-quick-value">{{ main_schedule.0 }}{% if main_schedule|length > 1 %}<small>{% for line in main_schedule|slice:"1:" %}{{ line }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>{% endif %}</p>
+          {% else %}
+            <p class="v-quick-value">Пн–Пт 10:00–18:00<small>Сб 10:00–17:00 · Нд вихідний</small></p>
+          {% endif %}
+        </div>
+      </a>
+      <a href="#tickets" class="v-card v-quick-item">
+        <span class="v-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 10.5h4M10 13.5h4"/></svg></span>
+        <div>
+          <p class="v-quick-label">{% trans 'Квитки' %}</p>
+          <p class="v-quick-value">{% trans 'від 30 ₴' %}<small>{% trans 'Оплата карткою або готівкою' %}</small></p>
+        </div>
+      </a>
+      <a href="#route" class="v-card v-quick-item">
+        <span class="v-icon"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span>
+        <div>
+          <p class="v-quick-label">{% trans 'Адреса' %}</p>
+          <p class="v-quick-value">
+            {% if main_location %}{{ main_location.address }}{% else %}вул. Гаванна, 4{% endif %}
+            <small>{% trans '65026, м. Одеса · біля Соборної площі' %}</small>
+          </p>
+        </div>
+      </a>
+      <a href="tel:+380487255202" class="v-card v-quick-item">
+        <span class="v-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg></span>
+        <div>
+          <p class="v-quick-label">{% trans 'Телефон' %}</p>
+          <p class="v-quick-value">+38 (048) 725-52-02<small>{% trans 'Каса музею' %}</small></p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="v-section v-section--tint" id="schedule">
+    <div class="v-wrap">
+      <h2 class="v-title">{% trans 'Графік роботи' %}</h2>
+      <div class="v-schedule-grid">
+        {% for card in schedule_cards %}
+          <article class="v-card v-schedule-card">
+            <h3><a href="{{ card.location.get_absolute_url }}">{{ card.location.name }}</a></h3>
+            <ul class="v-hours">
+              {% for row in card.hours %}
+                <li><span>{{ row.label }}</span>{% if row.value %}<b>{{ row.value }}</b>{% endif %}</li>
+              {% empty %}
+                <li><span>{% trans 'Графік уточнюється' %}</span></li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% empty %}
+          <p class="empty-state">{% trans 'Локації поки що не додані.' %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section" id="tickets">
+    <div class="v-wrap">
+      <h2 class="v-title">{% trans 'Ціни на квитки' %}</h2>
+      <div class="v-card v-table-wrap">
+        <table class="v-table">
+          <thead>
+            <tr><th>{% trans 'Категорія' %}</th><th>{% trans 'Ціна' %}</th><th>{% trans 'Примітка' %}</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>{% trans 'Дорослий квиток' %}</td><td>100 ₴</td><td>{% trans 'Основна експозиція' %}</td></tr>
+            <tr><td>{% trans 'Студентський' %}</td><td>50 ₴</td><td>{% trans 'За наявності студентського квитка' %}</td></tr>
+            <tr><td>{% trans 'Школярі' %}</td><td>30 ₴</td><td>{% trans 'Для учнів закладів загальної освіти' %}</td></tr>
+            <tr><td>{% trans 'Екскурсійне обслуговування (група до 25 осіб)' %}</td><td>600 ₴</td><td>{% trans 'Додатково до вхідних квитків' %}</td></tr>
+            <tr><td>{% trans 'Вхід для учасників бойових дій' %}</td><td>{% trans 'Безоплатно' %}</td><td>{% trans 'За наявності посвідчення' %}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="v-note">{% trans 'Оплата карткою або готівкою' %}</p>
+    </div>
+  </section>
+
+  <section class="v-section v-section--tint" id="route">
+    <div class="v-wrap v-route">
+      <div>
+        <h2 class="v-title">{% trans 'Як дістатися' %}</h2>
+        <p class="v-route-text">{% trans 'Музей розташований у центрі Одеси, за 5 хвилин від Соборної площі.' %}</p>
+        <div class="v-transport">
+          <p class="v-eyebrow">{% trans 'Громадський транспорт' %}</p>
+          <p>{% trans 'Трамвай 3, 12; тролейбус 5 — зупинка «Гаванна»' %}</p>
+        </div>
+      </div>
+      <div class="v-map">
+        {% if map_embed_url %}
+          <iframe src="{{ map_embed_url }}" title="{% trans 'Одеський історико-краєзнавчий музей на карті' %}" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        {% endif %}
+        <div class="v-map-cover" aria-hidden="true">
+          <span class="v-map-pin"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section" id="rules">
+    <div class="v-wrap">
+      <h2 class="v-title">{% trans 'Правила відвідування' %}</h2>
+      <ol class="v-rules">
+        <li><span class="v-rule-num">01</span>{% trans 'Не торкайтеся експонатів, вітрин та елементів експозиції.' %}</li>
+        <li><span class="v-rule-num">02</span>{% trans 'Фотозйомка дозволена без спалаху та штатива.' %}</li>
+        <li><span class="v-rule-num">03</span>{% trans 'Великі сумки й рюкзаки необхідно залишити в камері зберігання.' %}</li>
+        <li><span class="v-rule-num">04</span>{% trans 'Діти до 12 років відвідують музей у супроводі дорослих.' %}</li>
+        <li><span class="v-rule-num">05</span>{% trans 'Їжу та напої не можна проносити до експозиційних залів.' %}</li>
+        <li><span class="v-rule-num">06</span>{% trans 'Будь ласка, переведіть мобільні пристрої у беззвучний режим.' %}</li>
+      </ol>
+
+      <div class="v-card v-tours" id="tours">
+        <div>
+          <p class="v-eyebrow">{% trans 'Для організованих відвідувань' %}</p>
+          <h2>{% trans 'Екскурсії та групи' %}</h2>
+          <p class="v-tours-text">{% trans 'Групові екскурсії проводяться за попереднім записом. Залиште заявку щонайменше за три робочі дні до візиту.' %}</p>
+          <p class="v-tours-contact">{% trans 'Масовий відділ' %}: <a href="tel:+380487262608">+38 (048) 726-26-08</a> · <a href="mailto:orhmuseum@gmail.com">orhmuseum@gmail.com</a></p>
+          <ul class="v-tours-list">
+            <li>{% trans 'Оглядова екскурсія' %}</li>
+            <li>{% trans 'Тематична екскурсія' %}</li>
+            <li>{% trans 'Програма для школярів' %}</li>
+          </ul>
+        </div>
+        <a href="tel:+380487262608" class="v-btn">{% trans 'Замовити екскурсію' %}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section v-section--tint" id="access">
+    <div class="v-wrap">
+      <h2 class="v-title">{% trans 'Доступність' %}</h2>
+      <div class="v-access-grid">
+        <article class="v-card v-access-card">
+          <svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="3.5" r="2"/><path d="M2 9h16M10 9v6M10 15l-4.5 7M10 15l4.5 7"/></svg>
+          <h3>{% trans 'Пандус і ліфт' %}</h3>
+          <p>{% trans 'Безбар’єрний вхід і доступ до основних експозиційних залів.' %}</p>
+        </article>
+        <article class="v-card v-access-card">
+          <svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="3.5" r="2"/><path d="M2 9h16M10 9v6M10 15l-4.5 7M10 15l4.5 7"/></svg>
+          <h3>{% trans 'Тактильні копії' %}</h3>
+          <p>{% trans 'Копії окремих експонатів для тактильного ознайомлення.' %}</p>
+        </article>
+        <article class="v-card v-access-card">
+          <svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="3.5" r="2"/><path d="M2 9h16M10 9v6M10 15l-4.5 7M10 15l4.5 7"/></svg>
+          <h3>{% trans 'Екскурсії з перекладачем' %}</h3>
+          <p>{% trans 'Екскурсії для людей з порушеннями слуху за попереднім записом.' %}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section" id="contacts">
+    <div class="v-wrap">
+      <div class="v-contacts-head">
+        <h2 class="v-title">{% trans 'Контакти' %}</h2>
+        <div class="v-socials">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4A21 21 0 0 0 15.3 4.3c-2.3 0-3.8 1.4-3.8 3.9v2.3H9v3h2.5V21"/></svg></a>
+          <a href="https://www.instagram.com/historymuseum_odessa/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r="0.6" fill="currentColor"/></svg></a>
+          <a href="https://t.me/orhmuseum" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6.5 2.3L12 20l3.3-4.4L20 19z"/><path d="m9.5 13.3 7-5.3"/></svg></a>
+        </div>
+      </div>
+
+      <div class="v-contacts-grid">
+        {% for card in contact_cards %}
+          <article class="v-card v-contact-card">
+            <h3>{{ card.location.name }}</h3>
+            <dl>
+              <dt>{% trans 'Адреса' %}</dt>
+              <dd>{% if card.location.address %}{{ card.location.address }}{% else %}—{% endif %}</dd>
+              <dt>{% trans 'Графік' %}</dt>
+              <dd>
+                {% for line in card.location.schedule_lines %}
+                  {{ line }}{% if not forloop.last %} · {% endif %}
+                {% empty %}—{% endfor %}
+              </dd>
+              {% if card.phones %}
+                <dt>{% trans 'Телефони' %}</dt>
+                <dd class="v-phones">
+                  {% for phone, label in card.phones %}
+                    <span><a href="tel:{{ phone|cut:' ' }}">{{ phone }}</a><small>{{ label }}</small></span>
+                  {% endfor %}
+                </dd>
+              {% endif %}
+              {% if card.email %}
+                <dt>E-mail</dt>
+                <dd><a href="mailto:{{ card.email }}">{{ card.email }}</a></dd>
+              {% endif %}
+            </dl>
+          </article>
+        {% empty %}
+          <p class="empty-state">{% trans 'Контакти локацій поки що не заповнені.' %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

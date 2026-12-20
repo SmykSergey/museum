@@ -1,0 +1,275 @@
+/* ===================== ВИПУСК ВІСНИКА ======================
+   Базові стилі — з procurement.css і library.css */
+
+.issue-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 34px;
+    font-size: 17px;
+    color: #731C1E;
+    text-decoration: none;
+}
+
+.issue-back svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s ease;
+}
+
+.issue-back:hover svg {
+    transform: translateX(-4px);
+}
+
+.issue-hero {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 3vw, 56px);
+    margin-bottom: 60px;
+}
+
+.issue-num {
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(72px, 8vw, 150px);
+    line-height: 0.9;
+    color: #731C1E;
+    flex-shrink: 0;
+}
+
+.issue-title {
+    font-size: clamp(28px, 3vw, 54px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    max-width: 900px;
+}
+
+.issue-meta {
+    margin-top: 14px;
+    font-size: 17px;
+    color: rgba(43, 43, 43, 0.65);
+}
+
+/* ---- Кнопка «Завантажити випуск» ---- */
+
+.issue-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: #731C1E;
+    color: #fff;
+    font-size: 17px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.issue-download[hidden] {
+    display: none;
+}
+
+.issue-download:hover {
+    background: #5c1618;
+}
+
+.issue-download svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---- Список статей ---- */
+
+.issue-list {
+    list-style: none;
+}
+
+.issue-article {
+    border-bottom: 1px solid rgba(43, 43, 43, 0.12);
+}
+
+.issue-article a {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) 140px 24px;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 0;
+    text-decoration: none;
+    color: #2B2B2B;
+    transition: color 0.2s ease, padding 0.25s ease, background 0.2s ease;
+}
+
+.issue-article-idx {
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 1;
+    color: #731C1E;
+}
+
+.issue-article-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.issue-article-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.issue-article-author {
+    font-size: 16px;
+    color: rgba(43, 43, 43, 0.65);
+}
+
+.issue-article-pages {
+    font-size: 16px;
+    color: rgba(43, 43, 43, 0.6);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.issue-article a:hover {
+    color: #731C1E;
+    background: rgba(222, 216, 204, 0.35);
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+.issue-article a:hover .proc-doc-arrow {
+    transform: translateX(4px);
+}
+
+.issue-article mark {
+    background: rgba(115, 28, 30, 0.14);
+    color: inherit;
+    border-radius: 2px;
+}
+
+/* ---- Попередній / наступний випуск ---- */
+
+.issue-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 80px;
+}
+
+.issue-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    color: #2B2B2B;
+}
+
+.issue-pager a.next {
+    margin-left: auto;
+    text-align: right;
+}
+
+.issue-pager-label {
+    font-size: 15px;
+    white-space: nowrap;
+    color: rgba(43, 43, 43, 0.6);
+}
+
+.issue-pager-num {
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 36px;
+    line-height: 1;
+    color: #731C1E;
+    transition: transform 0.25s ease;
+}
+
+.issue-pager a.prev:hover .issue-pager-num { transform: translateX(-4px); }
+.issue-pager a.next:hover .issue-pager-num { transform: translateX(4px); }
+
+/* ===================== ADAPTIVE ====================== */
+
+@media (max-width: 1000px) {
+    .issue-article a {
+        grid-template-columns: 60px minmax(0, 1fr) 24px;
+    }
+
+    .issue-article-pages {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: left;
+        margin-top: -14px;
+    }
+
+    .issue-article .proc-doc-arrow {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+}
+
+@media (max-width: 700px) {
+    .issue-back {
+        margin-bottom: 22px;
+        font-size: 16px;
+    }
+
+    .issue-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 30px;
+    }
+
+    .issue-download {
+        margin-left: 0;
+        align-self: flex-start;
+    }
+
+    .issue-article a {
+        grid-template-columns: 40px minmax(0, 1fr) 20px;
+        gap: 14px;
+        padding: 20px 0;
+    }
+
+    .issue-article-idx {
+        font-size: 26px;
+    }
+
+    .issue-article-title {
+        font-size: 17px;
+    }
+
+    .issue-article-author,
+    .issue-article-pages {
+        font-size: 15px;
+    }
+
+    .issue-pager {
+        margin-top: 50px;
+    }
+
+    .issue-pager-num {
+        font-size: 30px;
+    }
+}
+
+.proc-empty a {
+    color: #731C1E;
+}

@@ -1,0 +1,331 @@
+/* Події / Новини: списки і сторінка події */
+
+.main-nav a.active,
+.nav-submenu a.active { color: #731C1E; }
+
+/* фон-пергамент */
+.posts-page {
+    background-color: #ece6da;
+    background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 250, 238, 0.65), transparent 55%),
+        radial-gradient(ellipse at 82% 30%, rgba(214, 196, 160, 0.22), transparent 60%),
+        radial-gradient(ellipse at 40% 85%, rgba(205, 186, 150, 0.18), transparent 55%);
+    background-attachment: fixed;
+}
+
+main.posts {
+    padding-top: 0;
+    padding-bottom: 120px;
+    font-family: "Open Sans", sans-serif;
+    color: #2B2B2B;
+}
+
+/* Шапка сторінки списку */
+.posts-head {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    background: rgba(222, 216, 204, 0.45);
+    border-bottom: 1px solid rgba(43, 43, 43, 0.12);
+}
+.posts-head-inner {
+    width: 90%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 80px 0 60px;
+}
+.posts-title {
+    font-size: clamp(40px, 4.4vw, 80px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+.posts-lede {
+    margin-top: 20px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: rgba(43, 43, 43, 0.7);
+}
+
+.posts-note {
+    margin: 50px 0 24px;
+    font-size: 15px;
+    color: rgba(43, 43, 43, 0.6);
+}
+
+/* Картки списку */
+.posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.post-card {
+    position: relative;
+    display: block;
+    padding: 40px 50px 34px;
+    background: #faf8f4;
+    border: 1px solid rgba(43, 38, 32, 0.08);
+    border-left: 6px solid #b2945e;
+    border-radius: 18px;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(43, 38, 32, 0.04), 0 12px 30px -24px rgba(60, 40, 25, 0.3);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.post-card:hover {
+    transform: translateY(-3px);
+    border-left-color: #731C1E;
+    box-shadow: 0 18px 40px -22px rgba(60, 40, 25, 0.35);
+}
+.post-card-body { display: flex; flex-direction: column; }
+.post-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+}
+.post-card-cat {
+    font-size: 17px;
+    font-weight: 600;
+    color: #731C1E;
+}
+.post-card-date {
+    font-size: 15px;
+    color: rgba(43, 43, 43, 0.5);
+    white-space: nowrap;
+}
+.post-card-title {
+    margin-top: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.post-card-text {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: rgba(43, 43, 43, 0.7);
+}
+.post-card-more {
+    align-self: flex-end;
+    margin-top: 8px;
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 600;
+    color: #731C1E;
+}
+.post-card-more::after { content: " →"; font-style: normal; }
+.post-card:hover .post-card-more { text-decoration: underline; }
+
+.posts-empty {
+    font-size: 18px;
+    color: rgba(43, 43, 43, 0.6);
+    text-align: center;
+    padding: 40px 0;
+}
+.posts-empty a { color: #731C1E; }
+
+/* Окрема подія / новина */
+main.posts.post-page { padding-top: 34px; }
+
+.post-back {
+    display: inline-block;
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 600;
+    color: #731C1E;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(115, 28, 30, 0.3);
+}
+.post-back:hover { border-bottom-color: #731C1E; }
+
+.post-kicker {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #b2945e;
+}
+.post-title {
+    margin-top: 8px;
+    text-align: center;
+    font-size: clamp(34px, 3.2vw, 56px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+.post-meta {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 10px;
+    margin-top: 18px;
+}
+.post-meta li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(43, 38, 32, 0.08);
+    font-size: 15px;
+    color: rgba(43, 43, 43, 0.75);
+}
+.post-meta li:first-child { color: #731C1E; font-weight: 600; }
+
+.post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+    gap: 50px;
+    align-items: start;
+    margin-top: 50px;
+}
+.post-media {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.post-photo {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    border-radius: 14px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%),
+        #d9d6cf;
+    border: 1px solid rgba(43, 38, 32, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.post-photo span {
+    font-size: 14px;
+    letter-spacing: normal;
+    text-transform: none;
+    color: rgba(43, 43, 43, 0.4);
+}
+
+.post-text {
+    padding: 40px 46px;
+    background: rgba(250, 248, 244, 0.85);
+    border: 1px solid rgba(43, 38, 32, 0.08);
+    border-radius: 18px;
+}
+.post-text p {
+    font-size: 19px;
+    line-height: 1.75;
+    color: rgba(43, 43, 43, 0.85);
+}
+.post-text p + p { margin-top: 18px; }
+
+.post-pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    margin-top: 60px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(43, 43, 43, 0.12);
+}
+.post-pager a {
+    font-family: "Cormorant Infant", serif;
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 600;
+    color: #731C1E;
+    text-decoration: none;
+}
+.post-pager a:hover { text-decoration: underline; }
+.post-pager-next { justify-self: end; }
+.post-pager-all {
+    padding: 8px 22px;
+    border: 1px solid rgba(115, 28, 30, 0.35);
+    border-radius: 999px;
+    font-style: normal !important;
+    font-family: "Open Sans", sans-serif !important;
+    font-size: 16px !important;
+}
+
+/* Планшет */
+@media (max-width: 1100px) {
+    .posts-page { background-attachment: scroll; }
+    .posts-head-inner { width: 100%; padding: 50px 32px 40px; }
+    .post-card { padding: 30px 34px 26px; }
+    .post-card-title { font-size: 23px; }
+    .post-card-text { font-size: 17px; }
+    .post-layout { grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr); gap: 30px; margin-top: 36px; }
+    .post-text { padding: 30px 32px; }
+    .post-text p { font-size: 17px; }
+}
+
+/* Телефон */
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    main.posts { padding-top: 0; padding-bottom: 60px; }
+    .posts-head-inner { padding: 26px 18px 22px; }
+    .posts-title { font-size: 32px; }
+    .posts-lede { margin-top: 8px; font-size: 15px; }
+    .posts-note { margin: 22px 0 14px; font-size: 13px; }
+
+    .posts-list { gap: 14px; }
+    .post-card {
+        padding: 14px 16px 12px;
+        border-left-width: 4px;
+        border-radius: 12px;
+    }
+    .post-card:hover { transform: none; }
+    .post-card-cat { font-size: 13px; }
+    .post-card-date { font-size: 12px; }
+    .post-card-title { margin-top: 4px; font-size: 19px; }
+    .post-card-text { margin-top: 4px; font-size: 15px; line-height: 1.45; }
+    .post-card-more { margin-top: 2px; font-size: 19px; }
+
+    main.posts.post-page { padding-top: 18px; }
+    .post-back { font-size: 19px; }
+    .post-kicker { margin-top: 14px; font-size: 12px; }
+    .post-title { font-size: 26px; }
+    .post-meta { margin-top: 12px; gap: 6px; }
+    .post-meta li { padding: 4px 10px; font-size: 13px; }
+
+    /* фото – два поруч над текстом */
+    .post-layout { grid-template-columns: 1fr; gap: 16px; margin-top: 22px; }
+    .post-media { flex-direction: row; gap: 10px; }
+    .post-photo { flex: 1; border-radius: 10px; }
+    .post-photo span { font-size: 11px; }
+    .post-text { padding: 18px 18px; border-radius: 12px; }
+    .post-text p { font-size: 15px; line-height: 1.65; }
+    .post-text p + p { margin-top: 12px; }
+
+    .post-pager { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 30px; padding-top: 18px; }
+    .post-pager-all { grid-column: 1 / -1; grid-row: 2; justify-self: center; font-size: 14px !important; }
+    .post-pager a { font-size: 18px; }
+}
+
+/* Горизонтальний телефон */
+@media (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .posts-title { font-size: 26px; }
+    /* картки списку – по 2 в ряд */
+    .posts-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    /* сторінка події: фото зліва, текст справа */
+    .post-title { font-size: 22px; }
+    .post-layout { grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr); gap: 18px; }
+    .post-media { flex-direction: column; gap: 10px; }
+}
+
+/* Вікно з текстом: мінімальна висота, далі росте разом з текстом */
+.post-layout { align-items: stretch; }
+.post-media { align-self: start; }
+.post-text { box-sizing: border-box; }
+
+/* телефон: мінімальна висота */
+@media (max-width: 700px) {
+    .post-text { min-height: 260px; }
+}
+
+/* У картці лише дата праворуч */
+.post-card-top { justify-content: flex-end; }

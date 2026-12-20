@@ -1,6 +1,7 @@
 """Модели библиотеки музея (випуски «Вісника»)."""
 
 from django.db import models
+from django.urls import reverse
 
 
 class LibraryIssue(models.Model):
@@ -50,3 +51,45 @@ class LibraryIssue(models.Model):
     @property
     def display_title(self):
         return self.title or 'Вісник музею'
+
+    def get_absolute_url(self):
+        return reverse('library:detail', kwargs={'number': self.number})
+
+
+class LibraryArticle(models.Model):
+    """Стаття одного випуску «Вісника»."""
+
+    issue = models.ForeignKey(
+        LibraryIssue, verbose_name='випуск', on_delete=models.CASCADE,
+        related_name='articles',
+    )
+    title = models.CharField('назва статті', max_length=300)
+    author = models.CharField('автор', max_length=250, blank=True)
+    pages = models.CharField(
+        'сторінки', max_length=50, blank=True,
+        help_text='Наприклад: 5–14.',
+    )
+    file = models.FileField(
+        'файл статті', upload_to='library/articles/', blank=True,
+        help_text='PDF або інший файл статті.',
+    )
+    external_url = models.URLField(
+        'зовнішнє посилання', blank=True,
+        help_text='Якщо файл лежить на іншому сайті — вкажіть посилання.',
+    )
+    order = models.PositiveSmallIntegerField('порядок', default=0)
+
+    class Meta:
+        verbose_name = 'стаття випуску'
+        verbose_name_plural = 'статті випуску'
+        ordering = ('order', 'id')
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def download_url(self):
+        """Ссылка на файл статьи или внешний адрес."""
+        if self.file:
+            return self.file.url
+        return self.external_url or ''

@@ -1,0 +1,217 @@
+/* Експозиція. Основні стилі – у visitors.css і anticorruption.css */
+
+/* Пошук і категорії */
+.xp-tools {
+    background: rgba(222, 216, 204, 0.55);
+    border-top: 1px solid rgba(43, 43, 43, 0.1);
+    border-bottom: 1px solid rgba(43, 43, 43, 0.1);
+    scroll-margin-top: 10px;
+}
+.xp-tools .v-wrap {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 30px 0;
+}
+.xp-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 22px;
+    height: 56px;
+    border: 1px solid rgba(43, 43, 43, 0.25);
+    border-radius: 999px;
+    background: #faf8f4;
+    transition: border-color 0.2s ease;
+}
+.xp-search:focus-within { border-color: #731C1E; }
+.xp-search svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: #731C1E;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+.xp-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: "Open Sans", sans-serif;
+    font-size: 18px;
+    color: #2B2B2B;
+}
+.xp-search input::placeholder { color: rgba(43, 43, 43, 0.5); }
+.xp-cats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Картки */
+.xp-section { padding: 70px 0 110px; }
+.xp-count {
+    margin-bottom: 26px;
+    font-size: 16px;
+    color: rgba(43, 43, 43, 0.6);
+}
+.xp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+}
+.xp-card {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    background: #faf8f4;
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(43, 38, 32, 0.04), 0 12px 30px -24px rgba(60, 40, 25, 0.3);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.xp-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -22px rgba(60, 40, 25, 0.35);
+}
+.xp-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #d9d6cf;
+}
+.xp-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.expo-ph {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    letter-spacing: normal;
+    text-transform: none;
+    color: rgba(43, 43, 43, 0.4);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%), #d9d6cf;
+}
+.xp-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px 12px 10px;
+}
+.xp-cat {
+    font-size: 16px;
+    font-weight: 600;
+    color: #731C1E;
+}
+.xp-title {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.xp-card:hover .xp-title { color: #731C1E; }
+.xp-text {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(43, 43, 43, 0.7);
+}
+.xp-more {
+    margin-top: auto;
+    padding-top: 22px;
+    font-size: 18px;
+    color: #731C1E;
+}
+.xp-card:hover .xp-more { text-decoration: underline; }
+.xp-empty {
+    grid-column: 1 / -1;
+    padding: 40px 0;
+    text-align: center;
+    font-size: 18px;
+    color: rgba(43, 43, 43, 0.6);
+}
+
+/* Перемикання сторінок */
+.xp-pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-top: 60px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(43, 43, 43, 0.15);
+}
+.xp-pager[hidden] { display: none; }
+.xp-page {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: "Open Sans", sans-serif;
+    font-size: 18px;
+    color: #731C1E;
+}
+.xp-page:disabled { color: rgba(43, 43, 43, 0.35); cursor: default; }
+.xp-page:not(:disabled):hover { text-decoration: underline; }
+.xp-page-info { font-size: 17px; color: rgba(43, 43, 43, 0.6); }
+
+/* Планшет */
+@media (max-width: 1100px) {
+    .xp-tools .v-wrap { flex-direction: column; align-items: stretch; gap: 18px; padding: 24px 0; }
+    .xp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+    .xp-title { font-size: 21px; }
+    .xp-text { font-size: 16px; }
+}
+
+/* Телефон */
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .xp-tools .v-wrap { gap: 12px; padding: 16px 0; }
+    .xp-search { height: 46px; padding: 0 16px; }
+    .xp-search input { font-size: 16px; }
+    /* категорії – одна гортальна стрічка */
+    .xp-cats {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .xp-cats::-webkit-scrollbar { display: none; }
+    .xp-cats .ac-year { flex: 0 0 auto; padding: 9px 18px; font-size: 15px; }
+
+    .xp-section { padding: 26px 0 50px; }
+    .xp-count { margin-bottom: 14px; font-size: 13px; }
+
+    /* вузькі картки: фото зліва, текст справа */
+    .xp-grid { grid-template-columns: 1fr; gap: 14px; }
+    .xp-card { flex-direction: row; gap: 14px; padding: 10px; border-radius: 12px; }
+    .xp-card:hover { transform: none; }
+    .xp-media { flex: 0 0 104px; width: 104px; height: 104px; aspect-ratio: auto; align-self: center; border-radius: 8px; }
+    .expo-ph { font-size: 10px; }
+    .xp-body { padding: 2px 4px 0 0; min-width: 0; }
+    .xp-cat { font-size: 13px; }
+    .xp-title { margin-top: 2px; font-size: 17px; line-height: 1.25; }
+    .xp-text { margin-top: 4px; font-size: 14px; line-height: 1.4;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .xp-more { align-self: flex-end; padding-top: 6px; font-size: 15px; }
+
+    .xp-pager { gap: 18px; margin-top: 30px; padding-top: 20px; }
+    .xp-page { font-size: 15px; }
+    .xp-page-info { font-size: 13px; }
+}
+
+/* Горизонтальний телефон */
+@media (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .xp-tools .v-wrap { flex-direction: row; align-items: center; }
+    .xp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

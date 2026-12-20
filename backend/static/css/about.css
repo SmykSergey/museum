@@ -439,3 +439,20 @@ main.about {
         font-size: 16px;
     }
 }
+
+/* Ссылка на страницу «Відвідувачам» в блоке цен */
+.tickets-more {
+    margin-top: 18px;
+    font-family: "Open Sans", sans-serif;
+    font-size: 18px;
+}
+
+.tickets-more a {
+    color: #731C1E;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tickets-more a:hover {
+    text-decoration: underline;
+}

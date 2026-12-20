@@ -1,0 +1,353 @@
+/* Запобігання корупції. Основні стилі – у visitors.css */
+
+.main-nav a.active,
+.nav-submenu a.active { color: #731C1E; }
+.nav-submenu a.active { background: rgba(115, 28, 30, 0.08); }
+
+.ac-page .v-head .v-lede {
+    max-width: 980px;
+    line-height: 1.6;
+}
+
+/* Архів документів */
+.ac-docs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+}
+.ac-docs-head .v-eyebrow { margin-bottom: 14px; }
+.ac-docs-head .v-title { margin-bottom: 0; }
+
+.ac-years {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.ac-year {
+    padding: 12px 26px;
+    border: 1px solid rgba(43, 43, 43, 0.3);
+    border-radius: 999px;
+    background: transparent;
+    color: #2B2B2B;
+    font-family: "Open Sans", sans-serif;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.ac-year:hover { border-color: #731C1E; color: #731C1E; }
+.ac-year.is-active {
+    background: #731C1E;
+    border-color: #731C1E;
+    color: #fff;
+}
+
+.ac-docs {
+    list-style: none;
+    border-top: 1px solid rgba(43, 43, 43, 0.45);
+}
+.ac-docs li { border-bottom: 1px solid rgba(43, 43, 43, 0.12); }
+.ac-docs li[hidden] { display: none; }
+
+.ac-doc {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 20px;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+.ac-doc:hover { background: rgba(250, 248, 244, 0.7); }
+.ac-doc-date {
+    font-size: 17px;
+    color: rgba(43, 43, 43, 0.6);
+}
+.ac-doc-title {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.ac-doc:hover .ac-doc-title { color: #731C1E; }
+.ac-doc-arrow {
+    justify-self: end;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #731C1E;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+}
+.ac-doc:hover .ac-doc-arrow { transform: translateX(4px); }
+
+.ac-empty {
+    padding: 30px 20px;
+    color: rgba(43, 43, 43, 0.6);
+    font-size: 17px;
+}
+
+/* Повідомити про корупцію */
+.ac-report {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 70px;
+    align-items: center;
+    padding: 64px 70px;
+}
+.ac-report .v-eyebrow { margin-bottom: 14px; }
+.ac-report h2 {
+    font-size: clamp(30px, 2.6vw, 48px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 24px;
+}
+.ac-report-text {
+    font-size: 20px;
+    line-height: 1.65;
+    color: rgba(43, 43, 43, 0.7);
+    max-width: 640px;
+}
+.ac-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 36px;
+    padding: 16px 30px;
+    border: 1px solid rgba(43, 43, 43, 0.45);
+    border-radius: 999px;
+    color: #2B2B2B;
+    font-size: 18px;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ac-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ac-btn:hover { background: #731C1E; border-color: #731C1E; color: #fff; }
+
+.ac-channels {
+    list-style: none;
+    border-top: 1px solid rgba(43, 43, 43, 0.14);
+}
+.ac-channels li {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(43, 43, 43, 0.14);
+}
+.ac-channels .v-icon { width: 52px; height: 52px; }
+.ac-channels .v-icon svg { width: 22px; height: 22px; }
+.ac-channel-label {
+    font-size: 16px;
+    color: rgba(43, 43, 43, 0.6);
+    margin-bottom: 4px;
+}
+.ac-channel-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2B2B2B;
+    text-decoration: none;
+    overflow-wrap: break-word;
+}
+a.ac-channel-value:hover { color: #731C1E; }
+
+/* Уповноважена особа */
+.ac-person {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    max-width: 1100px;
+    padding: 50px;
+}
+.ac-person-photo {
+    flex: 0 0 auto;
+    width: 220px;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    background: #e3dfd5;
+    border: 1px solid rgba(43, 43, 43, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ac-person-photo img {
+    width: 46%;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    filter: grayscale(1);
+}
+.ac-person .v-eyebrow { margin-bottom: 14px; }
+.ac-person-name {
+    font-size: clamp(26px, 2.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 26px;
+}
+.ac-person dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 14px 40px;
+    font-size: 19px;
+}
+.ac-person dt { color: rgba(43, 43, 43, 0.6); font-size: 17px; }
+.ac-person dd a {
+    color: #731C1E;
+    text-decoration: underline;
+    text-decoration-color: #b89a62;
+    text-underline-offset: 5px;
+    overflow-wrap: break-word;
+}
+
+/* Планшет */
+@media (max-width: 1100px) {
+    .ac-report { grid-template-columns: 1fr; gap: 40px; padding: 44px 40px; }
+    .ac-doc { grid-template-columns: 150px minmax(0, 1fr) 30px; padding: 24px 10px; }
+    .ac-doc-title { font-size: 19px; }
+    .ac-person { gap: 30px; padding: 36px; }
+    .ac-person-photo { width: 170px; }
+}
+
+/* Телефон */
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .ac-docs-head { margin-bottom: 22px; gap: 16px; }
+    .ac-docs-head .v-eyebrow { font-size: 12px; margin-bottom: 8px; }
+    /* роки в один рядок з прокруткою */
+    .ac-years {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+    }
+    .ac-years::-webkit-scrollbar { display: none; }
+    .ac-year { flex: 0 0 auto; padding: 9px 18px; font-size: 15px; }
+
+    /* документ: дата над назвою, стрілка праворуч */
+    .ac-doc {
+        grid-template-columns: minmax(0, 1fr) 24px;
+        grid-template-rows: auto auto;
+        gap: 4px 14px;
+        padding: 16px 4px;
+    }
+    .ac-doc-date { grid-column: 1; font-size: 13px; }
+    .ac-doc-title { grid-column: 1; font-size: 16px; }
+    .ac-doc-arrow { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; }
+
+    .ac-report { gap: 22px; padding: 24px 20px; border-radius: 14px; }
+    .ac-report .v-eyebrow { font-size: 12px; margin-bottom: 8px; }
+    .ac-report h2 { font-size: 24px; margin-bottom: 12px; }
+    .ac-report-text { font-size: 15px; line-height: 1.6; }
+    .ac-btn { margin-top: 18px; padding: 12px 20px; font-size: 15px; gap: 10px; }
+    .ac-channels li { gap: 14px; padding: 14px 0; }
+    .ac-channels .v-icon { width: 40px; height: 40px; }
+    .ac-channels .v-icon svg { width: 18px; height: 18px; }
+    .ac-channel-label { font-size: 13px; margin-bottom: 2px; }
+    .ac-channel-value { font-size: 16px; }
+
+    .ac-person { gap: 18px; padding: 18px; border-radius: 14px; align-items: flex-start; }
+    .ac-person-photo { width: 84px; border-radius: 12px; }
+    .ac-person .v-eyebrow { font-size: 11px; margin-bottom: 6px; letter-spacing: 0.1em; }
+    .ac-person-name { font-size: 20px; margin-bottom: 12px; }
+    .ac-person dl { grid-template-columns: 1fr; gap: 2px; font-size: 15px; }
+    .ac-person dt { font-size: 13px; margin-top: 8px; }
+    .ac-person dt:first-child { margin-top: 0; }
+}
+
+/* Горизонтальний телефон */
+@media (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .ac-years { width: auto; }
+    .ac-doc {
+        grid-template-columns: 110px minmax(0, 1fr) 24px;
+        grid-template-rows: auto;
+        padding: 12px 4px;
+    }
+    .ac-doc-date, .ac-doc-title { grid-column: auto; }
+    .ac-doc-arrow { grid-column: auto; grid-row: auto; }
+    /* звернення: текст і контакти поруч */
+    .ac-report { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+    .ac-channels li { padding: 10px 0; }
+}
+
+/* довгий e-mail переноситься після «@» */
+@media (max-width: 700px) {
+    a.ac-channel-value[href^="mailto:"],
+    .ac-person dd a { font-size: 14px; }
+}
+
+/* Уповноважена особа: значення як у контактах вище */
+.ac-person dl { gap: 16px 40px; align-items: baseline; }
+.ac-person dt {
+    font-size: 16px;
+    color: rgba(43, 43, 43, 0.6);
+}
+.ac-person dd {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2B2B2B;
+}
+.ac-person dd a {
+    color: #2B2B2B;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.ac-person dd a:hover { color: #731C1E; }
+
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .ac-person dt { font-size: 13px; }
+    .ac-person dd { font-size: 16px; }
+}
+@media (max-width: 700px) {
+    .ac-person dd a { font-size: 14px; }
+}
+
+/* Підписи над заголовками без великих літер */
+.ac-page .v-eyebrow {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .ac-page .v-eyebrow { font-size: 14px; letter-spacing: 0; }
+}
+
+/* Уповноважена особа на всю ширину */
+.ac-person { max-width: none; }
+
+/* Телефон: шапка в одну колонку */
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+    .ac-page .v-head { padding: 26px 0 22px; }
+    .ac-page .v-head .v-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .ac-page .v-head .v-title { font-size: 30px; }
+    .ac-page .v-head .v-lede {
+        margin-top: 10px;
+        max-width: none;
+        font-size: 15px;
+        line-height: 1.55;
+    }
+    .ac-page .v-breadcrumbs {
+        font-size: 13px;
+        padding-bottom: 0;
+        white-space: normal;
+        flex-wrap: wrap;
+    }
+}

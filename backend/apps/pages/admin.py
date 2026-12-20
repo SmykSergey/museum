@@ -3,7 +3,7 @@
 from django.contrib import admin
 from modeltranslation.admin import TabbedTranslationAdmin
 
-from .models import AboutPage, HistoryPage
+from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
 
 
 @admin.register(AboutPage)
@@ -38,3 +38,39 @@ class HistoryPageAdmin(TabbedTranslationAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(AnticorruptionPage)
+class AnticorruptionPageAdmin(TabbedTranslationAdmin):
+    fieldsets = (
+        ('Заголовок', {'fields': ('title', 'lede')}),
+        ('Повідомити про корупцію', {
+            'fields': ('report_text', 'report_form'),
+        }),
+        ('Канали звернення', {
+            'fields': ('report_phone', 'report_email', 'report_address', 'report_hours'),
+        }),
+        ('Уповноважена особа', {
+            'fields': ('person_name', 'person_photo', 'person_hours', 'person_email'),
+        }),
+    )
+
+    def has_add_permission(self, request):
+        return not AnticorruptionPage.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(AnticorruptionDocument)
+class AnticorruptionDocumentAdmin(TabbedTranslationAdmin):
+    list_display = ('date', 'title', 'has_file', 'is_published')
+    list_editable = ('is_published',)
+    list_filter = ('is_published', 'date')
+    search_fields = ('title',)
+    date_hierarchy = 'date'
+    ordering = ('-date',)
+
+    @admin.display(description='файл', boolean=True)
+    def has_file(self, obj):
+        return bool(obj.file or obj.external_url)

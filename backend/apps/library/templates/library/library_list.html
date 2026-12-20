@@ -42,8 +42,7 @@
     <ul class="lib-grid">
       {% for issue in issues %}
         <li class="lib-item">
-          <a href="{{ issue.download_url|default:'#' }}"
-             {% if issue.download_url %}target="_blank" rel="noopener"{% endif %}>
+          <a href="{{ issue.get_absolute_url }}">
             <span class="lib-num">№{{ issue.number|stringformat:"02d" }}</span>
             <span class="lib-name">{{ issue.display_title }}</span>
             <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>

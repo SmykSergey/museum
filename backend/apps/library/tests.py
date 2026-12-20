@@ -3,7 +3,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import LibraryIssue
+from .models import LibraryArticle, LibraryIssue
 
 
 class LibraryIssueTests(TestCase):
@@ -83,3 +83,145 @@ class LibraryViewTests(TestCase):
 
         self.assertTrue(response.context['is_paginated'])
         self.assertEqual(len(response.context['issues']), 24)
+
+class LibraryArticleTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.issue = LibraryIssue.objects.create(number=1)
+
+    def test_download_url_from_file(self):
+        article = LibraryArticle.objects.create(
+            issue=self.issue, title='Стаття', file='library/articles/a.pdf',
+        )
+
+        self.assertTrue(article.download_url.endswith('a.pdf'))
+
+    def test_download_url_from_external_link(self):
+        article = LibraryArticle.objects.create(
+            issue=self.issue, title='Стаття',
+            external_url='https://example.com/article.pdf',
+        )
+
+        self.assertEqual(article.download_url, 'https://example.com/article.pdf')
+
+    def test_download_url_empty(self):
+        article = LibraryArticle.objects.create(issue=self.issue, title='Стаття')
+
+        self.assertEqual(article.download_url, '')
+
+    def test_articles_are_ordered_by_order(self):
+        second = LibraryArticle.objects.create(
+            issue=self.issue, title='Друга', order=20,
+        )
+        first = LibraryArticle.objects.create(
+            issue=self.issue, title='Перша', order=10,
+        )
+
+        self.assertEqual(list(self.issue.articles.all()), [first, second])
+
+    def test_issue_absolute_url(self):
+        self.issue.number = 7
+        self.issue.save()
+
+        self.assertEqual(self.issue.get_absolute_url(), '/library/7/')
+
+
+class LibraryIssueDetailTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.issue1 = LibraryIssue.objects.create(number=1)
+        cls.issue2 = LibraryIssue.objects.create(
+            number=2,
+            title='Другий випуск',
+            external_url='https://example.com/issue-2.pdf',
+        )
+        cls.issue3 = LibraryIssue.objects.create(number=3)
+        cls.article1 = LibraryArticle.objects.create(
+            issue=cls.issue2,
+            title='Археологія Одеси',
+            author='Іван Петренко',
+            pages='5–14',
+            order=10,
+        )
+        cls.article2 = LibraryArticle.objects.create(
+            issue=cls.issue2,
+            title='Історія музею',
+            author='Марія Коваль',
+            pages='15–20',
+            order=20,
+        )
+        cls.hidden = LibraryIssue.objects.create(number=99, is_published=False)
+
+    def test_detail_page(self):
+        response = self.client.get(reverse('library:detail', args=[2]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Другий випуск')
+        self.assertContains(response, '№02')
+        self.assertContains(response, 'Археологія Одеси')
+        self.assertContains(response, 'Іван Петренко')
+        self.assertContains(response, 'Історія музею')
+        self.assertContains(response, 'Завантажити випуск')
+        self.assertContains(response, 'https://example.com/issue-2.pdf')
+
+    def test_detail_hides_unpublished_issue(self):
+        response = self.client.get(reverse('library:detail', args=[99]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_unknown_issue_returns_404(self):
+        response = self.client.get(reverse('library:detail', args=[1000]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_search_by_article_title(self):
+        response = self.client.get(
+            reverse('library:detail', args=[2]), {'q': 'археолог'},
+        )
+
+        self.assertContains(response, 'Археологія Одеси')
+        self.assertNotContains(response, 'Історія музею')
+        self.assertEqual(len(response.context['articles']), 1)
+        self.assertEqual(response.context['total_articles'], 2)
+
+    def test_search_by_article_author(self):
+        response = self.client.get(
+            reverse('library:detail', args=[2]), {'q': 'Коваль'},
+        )
+
+        self.assertContains(response, 'Історія музею')
+        self.assertNotContains(response, 'Археологія Одеси')
+
+    def test_search_without_results(self):
+        response = self.client.get(
+            reverse('library:detail', args=[2]), {'q': 'неіснуюча стаття'},
+        )
+
+        self.assertContains(response, 'За вашим запитом статей не знайдено.')
+        self.assertEqual(response.context['articles'], [])
+
+    def test_issue_without_articles_shows_empty_message(self):
+        response = self.client.get(reverse('library:detail', args=[1]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Статті цього випуску незабаром')
+
+    def test_prev_and_next_issue_links(self):
+        response = self.client.get(reverse('library:detail', args=[2]))
+
+        self.assertContains(response, self.issue1.get_absolute_url())
+        self.assertContains(response, self.issue3.get_absolute_url())
+        self.assertEqual(response.context['prev_issue'], self.issue1)
+        self.assertEqual(response.context['next_issue'], self.issue3)
+
+    def test_article_position_survives_search(self):
+        response = self.client.get(
+            reverse('library:detail', args=[2]), {'q': 'Коваль'},
+        )
+
+        self.assertEqual(response.context['articles'][0].position, 2)
+
+    def test_list_links_to_issue_page(self):
+        response = self.client.get(reverse('library:list'))
+
+        self.assertContains(response, reverse('library:detail', args=[2]))

@@ -37,7 +37,7 @@
         </span>
       </a>
 
-      <a href="#exposition" class="about-card">
+      <a href="{% url 'exhibits:list' %}" class="about-card">
         <span class="about-card-icon"><img src="{% static 'ph/exposition.png' %}" alt=""></span>
         <span class="about-card-body">
           <span class="about-card-title">{% trans 'Експозиція' %}</span>
@@ -123,6 +123,9 @@
       {% else %}
         <p class="tickets-body article-body">{% trans 'Інформація про ціни уточнюється.' %}</p>
       {% endif %}
+      <p class="tickets-more">
+        <a href="{% url 'pages:visitors' %}#tickets">{% trans 'Усі ціни та правила відвідування' %}</a>
+      </p>
     </div>
 
     {% if page.map_embed_url %}

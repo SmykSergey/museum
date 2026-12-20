@@ -88,3 +88,83 @@ class HistoryPage(SingletonModel):
     @property
     def photos(self):
         return [photo for photo in (self.photo_1, self.photo_2) if photo]
+
+
+class AnticorruptionPage(SingletonModel):
+    """Страница «Запобігання корупції»: вступ, канали звернення, уповноважена особа."""
+
+    title = models.CharField('заголовок', max_length=200, default='Запобігання корупції')
+    lede = models.TextField(
+        'вступний текст', blank=True,
+        help_text='Короткий опис розділу під заголовком.',
+    )
+    report_text = models.TextField(
+        'текст розділу «Повідомити про корупцію»', blank=True,
+        help_text='Пояснення, як повідомити про корупційне правопорушення.',
+    )
+    report_form = models.FileField(
+        'форма повідомлення', upload_to='anticorruption/', blank=True,
+        help_text='Файл для завантаження (PDF, DOCX). Якщо порожньо — кнопка не показується.',
+    )
+    report_phone = models.CharField('телефон гарячої лінії', max_length=100, blank=True)
+    report_email = models.CharField('електронна пошта', max_length=200, blank=True)
+    report_address = models.CharField('поштова адреса', max_length=300, blank=True)
+    report_hours = models.CharField('години особистого прийому', max_length=200, blank=True)
+    person_name = models.CharField('ПІБ уповноваженої особи', max_length=200, blank=True)
+    person_photo = models.ImageField(
+        'фото уповноваженої особи', upload_to='anticorruption/', blank=True,
+    )
+    person_hours = models.CharField(
+        'години роботи уповноваженої особи', max_length=200, blank=True,
+    )
+    person_email = models.CharField(
+        'електронна пошта уповноваженої особи', max_length=200, blank=True,
+    )
+
+    class Meta:
+        verbose_name = 'сторінка «Запобігання корупції»'
+        verbose_name_plural = 'сторінка «Запобігання корупції»'
+
+    def __str__(self):
+        return self.title
+
+
+class AnticorruptionDocument(models.Model):
+    """Документ розділу «Запобігання корупції»: програми, звіти, порядки."""
+
+    date = models.DateField(
+        'дата документа',
+        help_text='За цією датою документи групуються за роками.',
+    )
+    title = models.CharField('назва документа', max_length=400)
+    file = models.FileField(
+        'файл', upload_to='anticorruption/', blank=True,
+        help_text='PDF або інший файл документа.',
+    )
+    external_url = models.URLField(
+        'зовнішнє посилання', blank=True,
+        help_text='Якщо документ лежить на іншому сайті — вкажіть посилання.',
+    )
+    is_published = models.BooleanField(
+        'опубліковано', default=True,
+        help_text='Зніміть галочку, щоб приховати документ із сайту.',
+    )
+    created_at = models.DateTimeField('створено', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'документ «Запобігання корупції»'
+        verbose_name_plural = 'документи «Запобігання корупції»'
+        ordering = ('-date', '-id')
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def year(self):
+        return self.date.year
+
+    @property
+    def download_url(self):
+        if self.file:
+            return self.file.url
+        return self.external_url or ''

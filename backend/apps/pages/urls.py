@@ -5,6 +5,8 @@ from . import views
 app_name = 'pages'
 
 urlpatterns = [
-    path('', views.about, name='about'),
-    path('history/', views.history, name='history'),
+    path('about/', views.about, name='about'),
+    path('about/history/', views.history, name='history'),
+    path('visitors/', views.visitors, name='visitors'),
+    path('anticorruption/', views.anticorruption, name='anticorruption'),
 ]

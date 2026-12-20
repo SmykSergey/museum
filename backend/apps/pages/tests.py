@@ -1,12 +1,14 @@
 """Тесты страниц «Про музей» и «Історія музею»."""
 
+from datetime import date
+
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.exhibits.models import Exhibit
 from apps.locations.models import Location
 
-from .models import AboutPage, HistoryPage
+from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
 
 
 class SingletonTests(TestCase):
@@ -84,3 +86,136 @@ class PagesViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Історія музею')
         self.assertContains(response, 'Музей засновано давно.')
+
+class VisitorsViewTests(TestCase):
+    """Страница «Відвідувачам»: график и контакты берутся из локаций."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.main = Location.objects.create(
+            name='Одеський історико-краєзнавчий музей',
+            slug='odeskyi-istoryko-kraieznavchyi-muzei',
+            address='вул. Гаванна, 4',
+            schedule='Пн–Пт: 10:00 – 18:00\nСб: 10:00 – 17:00',
+            order=10,
+        )
+        cls.other = Location.objects.create(
+            name='Музей Степова Україна',
+            slug='muzei-stepova-ukraina',
+            address='вул. Ланжеронівська 24-а',
+            schedule='Пн–Пт: 10:00 – 18:00',
+            order=20,
+        )
+        cls.hidden = Location.objects.create(
+            name='Схована локація', is_published=False,
+        )
+        page = AboutPage.load()
+        page.map_embed_url = 'https://maps.example/embed'
+        page.save()
+
+    def test_visitors_url(self):
+        self.assertEqual(reverse('pages:visitors'), '/visitors/')
+
+    def test_visitors_page_shows_locations_and_tickets(self):
+        response = self.client.get(reverse('pages:visitors'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Відвідувачам')
+        self.assertContains(response, 'Графік роботи')
+        self.assertContains(response, self.main.name)
+        self.assertContains(response, self.other.name)
+        self.assertContains(response, 'вул. Гаванна, 4')
+        self.assertContains(response, '10:00 – 18:00')
+        self.assertContains(response, 'Ціни на квитки')
+        self.assertContains(response, 'Правила відвідування')
+        self.assertContains(response, 'Доступність')
+        self.assertContains(response, 'https://maps.example/embed')
+        self.assertNotContains(response, self.hidden.name)
+
+    def test_visitors_page_shows_known_phones_and_email(self):
+        response = self.client.get(reverse('pages:visitors'))
+
+        self.assertContains(response, '+38 (048) 726-26-08')
+        self.assertContains(response, 'orhmuseum@gmail.com')
+
+    def test_visitors_page_uses_main_location_for_quick_info(self):
+        response = self.client.get(reverse('pages:visitors'))
+
+        self.assertEqual(response.context['main_location'], self.main)
+        self.assertEqual(response.context['main_schedule'][0], 'Пн–Пт: 10:00 – 18:00')
+
+    def test_visitors_page_works_without_locations(self):
+        Location.objects.all().delete()
+
+        response = self.client.get(reverse('pages:visitors'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Відвідувачам')
+        self.assertContains(response, 'вул. Гаванна, 4')
+
+    def test_navigation_links_to_visitors(self):
+        response = self.client.get(reverse('pages:about'))
+
+        self.assertContains(response, 'href="/visitors/"')
+
+
+class AnticorruptionViewTests(TestCase):
+    """Страница «Запобігання корупції»: документы по годам и контакты."""
+
+    @classmethod
+    def setUpTestData(cls):
+        page = AnticorruptionPage.load()
+        page.title = 'Запобігання корупції'
+        page.lede = 'Прозорість та доброчесність.'
+        page.report_phone = '+38 (048) 000-00-00'
+        page.report_email = 'anticorruption@example.com'
+        page.report_address = 'вул. Гаванна, 4'
+        page.report_hours = 'Щосереди, 14:00–17:00'
+        page.person_name = 'Іван Іванов'
+        page.person_email = 'person@example.com'
+        page.save()
+
+        cls.doc_2025 = AnticorruptionDocument.objects.create(
+            date=date(2025, 3, 15), title='Порядок повідомлення про корупцію',
+        )
+        cls.doc_2024 = AnticorruptionDocument.objects.create(
+            date=date(2024, 11, 18), title='Декларація доброчесності музею',
+        )
+        cls.hidden = AnticorruptionDocument.objects.create(
+            date=date(2025, 1, 1), title='Чернетка', is_published=False,
+        )
+
+    def test_url(self):
+        self.assertEqual(reverse('pages:anticorruption'), '/anticorruption/')
+
+    def test_page_shows_content_and_documents(self):
+        response = self.client.get(reverse('pages:anticorruption'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Запобігання корупції')
+        self.assertContains(response, 'Прозорість та доброчесність.')
+        self.assertContains(response, 'Архів документів')
+        self.assertContains(response, self.doc_2025.title)
+        self.assertContains(response, self.doc_2024.title)
+        self.assertContains(response, 'Щосереди, 14:00–17:00')
+        self.assertContains(response, 'Іван Іванов')
+        self.assertNotContains(response, self.hidden.title)
+
+    def test_year_filter(self):
+        response = self.client.get(reverse('pages:anticorruption') + '?year=2025')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.doc_2025.title)
+        self.assertNotContains(response, self.doc_2024.title)
+
+    def test_document_download_url(self):
+        self.assertEqual(self.doc_2025.download_url, '')
+        self.assertEqual(self.doc_2025.year, 2025)
+
+    def test_page_works_without_documents(self):
+        AnticorruptionDocument.objects.all().delete()
+
+        response = self.client.get(reverse('pages:anticorruption'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Запобігання корупції')
