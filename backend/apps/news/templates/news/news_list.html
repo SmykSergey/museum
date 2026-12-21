@@ -1,37 +1,40 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
 {% block title %}{% trans 'Новини' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
-{% block meta_description %}{% trans 'Новини Одеського історико-краєзнавчого музею.' %}{% endblock %}
+{% block meta_description %}{% trans 'Новини, анонси Одеського історико-краєзнавчого музею.' %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/posts.css' %}">
+{% endblock %}
+
+{% block body_class %}posts-page{% endblock %}
 
 {% block content %}
-<section class="page-head">
-  <div class="page-head-inner">
-    <h1 class="page-title">{% trans 'Новини' %}</h1>
-    <nav class="breadcrumbs">
-      <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a> / {% trans 'Новини' %}
-    </nav>
-  </div>
-</section>
+<main class="posts">
+  <section class="posts-head">
+    <div class="posts-head-inner">
+      <h1 class="posts-title">{% trans 'Новини' %}</h1>
+      <p class="posts-lede">{% trans 'Новини, анонси Одеського історико-краєзнавчого музею.' %}</p>
+    </div>
+  </section>
 
-<main class="page-wrap">
-  <div class="cards-grid">
+  <div class="posts-list">
     {% for item in news_list %}
-      <article class="info-card">
-        <a href="{{ item.get_absolute_url }}" class="card-image">
-          {% include 'includes/photo.html' with url=item.main_photo.thumb_url alt=item.title %}
-        </a>
-        <div class="card-content">
-          <p class="card-date">{{ item.published_at|date:"j F Y" }}</p>
-          <h3>{{ item.title }}</h3>
+      <a class="post-card" href="{{ item.get_absolute_url }}">
+        <span class="post-card-body">
+          <span class="post-card-top">
+            <span class="post-card-date">{{ item.published_at|date:"d.m.Y" }}</span>
+          </span>
+          <span class="post-card-title">{{ item.title }}</span>
           {% if item.summary %}
-            <p>{{ item.summary|truncatechars:160 }}</p>
+            <span class="post-card-text">{{ item.summary|truncatechars:180 }}</span>
           {% endif %}
-          <a href="{{ item.get_absolute_url }}" class="btn-details">{% trans 'Детальніше' %}</a>
-        </div>
-      </article>
+          <span class="post-card-more">{% trans 'Детальніше' %}</span>
+        </span>
+      </a>
     {% empty %}
-      <p class="empty-state">{% trans 'Новин поки що немає.' %}</p>
+      <p class="posts-empty">{% trans 'Новин поки що немає.' %}</p>
     {% endfor %}
   </div>
 

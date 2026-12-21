@@ -1,36 +1,65 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
-{% block title %}{% trans 'Наші локації' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block title %}{% trans 'Локації' %} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
 {% block meta_description %}{% trans 'Адреси, графік роботи та ціни на квитки чотирьох локацій музею.' %}{% endblock %}
 
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/visitors.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/anticorruption.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/locations.css' %}">
+{% endblock %}
+
+{% block body_class %}ac-page loc-page loc-list-page{% endblock %}
+
 {% block content %}
-<section class="page-head">
-  <div class="page-head-inner">
-    <h1 class="page-title">{% trans 'Наші локації' %}</h1>
-    <nav class="breadcrumbs">
-      <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a> / {% trans 'Локації' %}
-    </nav>
-  </div>
-</section>
+<main class="visitors">
+  <section class="v-head">
+    <div class="v-wrap">
+      <div>
+        <h1 class="v-title">{% trans 'Локації' %}</h1>
+        <p class="v-lede">{% trans 'До складу музею входять чотири локації в Одесі та Болграді. Оберіть локацію, щоб дізнатися адресу, графік роботи та як дістатися.' %}</p>
+      </div>
+      <nav class="v-breadcrumbs" aria-label="{% trans 'Навігаційний ланцюжок' %}">
+        <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{% trans 'Локації' %}</span>
+      </nav>
+    </div>
+  </section>
 
-<main class="page-wrap">
-  <p class="page-intro">{% trans 'Музей об’єднує чотири площадки в Одесі та Одеській області.' %}</p>
+  <section class="loc-section">
+    <div class="v-wrap">
+      <div class="loc-list">
+        {% for location in locations %}
+          <article class="loc-card">
+            <a class="loc-media" href="{{ location.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+              {% include 'includes/photo.html' with photo=location.photo alt=location.name %}
+            </a>
+            <div class="loc-body">
+              <h2 class="loc-name"><a href="{{ location.get_absolute_url }}">{{ location.name }}</a></h2>
+              {% if location.address %}
+                <p class="loc-line">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
+                  <span>{{ location.address }}</span>
+                </p>
+              {% endif %}
+              {% if location.description %}
+                <p class="loc-short">{{ location.description|striptags|truncatechars:160 }}</p>
+              {% endif %}
+              <div class="loc-actions">
+                <a class="loc-more" href="{{ location.get_absolute_url }}">{% trans 'Детальніше' %} <span aria-hidden="true">→</span></a>
+                <a class="loc-route" href="{{ location.route_url }}" target="_blank" rel="noopener">{% trans 'Маршрут' %}</a>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <p class="empty-state">{% trans 'Локації поки що не додані.' %}</p>
+        {% endfor %}
+      </div>
 
-  <div class="locations-grid">
-    {% for location in locations %}
-      <a href="{{ location.get_absolute_url }}" class="location-card">
-        {% include 'includes/photo.html' with photo=location.photo alt=location.name %}
-        <p class="location-name">{{ location.name }}</p>
-        {% if location.address %}
-          <p class="location-address">{{ location.address }}</p>
-        {% endif %}
-      </a>
-    {% empty %}
-      <p class="empty-state">{% trans 'Локації поки що не додані.' %}</p>
-    {% endfor %}
-  </div>
-
-  {% include 'includes/pagination.html' %}
+      {% include 'includes/pagination.html' %}
+    </div>
+  </section>
 </main>
 {% endblock %}

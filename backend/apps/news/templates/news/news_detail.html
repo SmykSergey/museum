@@ -1,79 +1,61 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n ui %}
 
 {% block title %}{{ item.title }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
 {% block meta_description %}{{ item.summary|default:item.title|truncatechars:180 }}{% endblock %}
 
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/posts.css' %}">
+{% endblock %}
+
+{% block body_class %}posts-page{% endblock %}
+
 {% block content %}
-<section class="page-head">
-  <div class="page-head-inner">
-    <nav class="breadcrumbs">
-      <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a> /
-      <a href="{% url 'news:list' %}">{% trans 'Новини' %}</a>
-    </nav>
-  </div>
-</section>
+<main class="posts post-page">
+  <a href="{% url 'news:list' %}" class="post-back">← {% trans 'Усі новини' %}</a>
 
-<main class="page-wrap page-wrap--narrow">
-  <article class="article">
-    <header class="article-head">
-      <p class="article-date">{{ item.published_at|date:"j F Y" }}</p>
-      <h1 class="article-title">{{ item.title }}</h1>
-    </header>
+  <p class="post-kicker">{% trans 'Новини' %}</p>
+  <h1 class="post-title">{{ item.title }}</h1>
+  <ul class="post-meta">
+    <li>{{ item.published_at|date:"j F Y" }}</li>
+  </ul>
 
-    <div class="article-photo">
-      {% include 'includes/photo.html' with url=item.main_photo.thumb_url alt=item.title %}
-    </div>
-
-    {% if item.summary %}
-      <p class="article-lead">{{ item.summary }}</p>
-    {% endif %}
-
-    <div class="article-body">
-      {{ item.body|safe }}
-    </div>
-
-    {% if item.gallery %}
-      <section class="article-gallery">
-        <h2 class="article-gallery-title">{% trans 'Фотографії' %}</h2>
-        <div class="article-gallery-grid">
-          {% for photo in item.gallery %}
-            <figure class="article-gallery-item">
-              <a href="{{ photo.image.url }}" target="_blank" rel="noopener">
-                <img src="{{ photo.thumb_url }}" alt="{{ photo.caption|default:item.title }}" loading="lazy">
-              </a>
-              {% if photo.caption %}
-                <figcaption>{{ photo.caption }}</figcaption>
-              {% endif %}
-            </figure>
-          {% endfor %}
+  <div class="post-layout{% if not item.main_photo %} post-layout--text{% endif %}">
+    {% if item.main_photo %}
+      <div class="post-media">
+        <div class="post-photo">
+          <a href="{{ item.main_photo.image.url }}" target="_blank" rel="noopener">
+            <img src="{{ item.main_photo.thumb_url }}" alt="{{ item.title }}" loading="lazy">
+          </a>
         </div>
-      </section>
-    {% endif %}
-
-    <footer class="article-footer">
-      <a href="{% url 'news:list' %}" class="back-link">← {% trans 'Усі новини' %}</a>
-    </footer>
-  </article>
-
-  {% if other_news %}
-    <section class="related">
-      <h2>{% trans 'Інші новини' %}</h2>
-      <div class="cards-grid">
-        {% for other in other_news %}
-          <article class="info-card">
-            <a href="{{ other.get_absolute_url }}" class="card-image">
-              {% include 'includes/photo.html' with url=other.main_photo.thumb_url alt=other.title %}
+        {% for photo in item.gallery %}
+          <div class="post-photo">
+            <a href="{{ photo.image.url }}" target="_blank" rel="noopener">
+              <img src="{{ photo.thumb_url }}" alt="{{ photo.caption|default:item.title }}" loading="lazy">
             </a>
-            <div class="card-content">
-              <p class="card-date">{{ other.published_at|date:"j F Y" }}</p>
-              <h3>{{ other.title }}</h3>
-              <a href="{{ other.get_absolute_url }}" class="btn-details">{% trans 'Детальніше' %}</a>
-            </div>
-          </article>
+          </div>
         {% endfor %}
       </div>
-    </section>
-  {% endif %}
+    {% endif %}
+
+    <div class="post-text">
+      {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+      {{ item.body|safe }}
+    </div>
+  </div>
+
+  <nav class="post-pager" aria-label="{% trans 'Інші матеріали' %}">
+    {% if prev_item %}
+      <a class="post-pager-prev" href="{{ prev_item.get_absolute_url }}">← {{ prev_item.title }}</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    <a class="post-pager-all" href="{% url 'news:list' %}">{% trans 'Усі новини' %}</a>
+    {% if next_item %}
+      <a class="post-pager-next" href="{{ next_item.get_absolute_url }}">{{ next_item.title }} →</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+  </nav>
 </main>
 {% endblock %}

@@ -3,6 +3,7 @@
 from django.views.generic import DetailView, ListView
 
 from apps.core.preview import is_preview_request
+from apps.core.utils import neighbors
 
 from .models import NewsItem
 
@@ -36,7 +37,7 @@ class NewsDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['other_news'] = (
-            NewsItem.objects.recent().exclude(pk=self.object.pk).prefetch_related('photos')[:3]
-        )
+        previous, following = neighbors(NewsItem.objects.recent(), self.object)
+        context['prev_item'] = previous
+        context['next_item'] = following
         return context

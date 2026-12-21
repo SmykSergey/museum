@@ -3,26 +3,10 @@
 from django.shortcuts import render
 
 from apps.exhibits.models import Exhibit
+from apps.locations.contacts import LOCATION_PHONES, MAIN_LOCATION_EMAIL
 from apps.locations.models import Location
 
 from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
-
-# Телефоны площадок для страницы «Відвідувачам». В модели Location отдельных
-# полей для контактов пока нет, поэтому храним их здесь до появления такой модели.
-VISITOR_PHONES = {
-    'odeskyi-istoryko-kraieznavchyi-muzei': [
-        ('+38 (048) 726-26-08', 'Масовий відділ (замовлення екскурсій)'),
-        ('+38 (048) 725-52-02', 'Каса музею'),
-        ('+38 (048) 722-84-90', 'Приймальня музею'),
-    ],
-    'muzei-stepova-ukraina': [
-        ('+38 (048) 722-48-67', 'Каса'),
-    ],
-    'memorial-heroichnoi-oborony-odesy-411-yi-berehovoi-batarei': [
-        ('+38 (048) 746-72-29', 'Каса'),
-    ],
-}
-VISITOR_EMAIL = 'orhmuseum@gmail.com'
 
 
 def _schedule_rows(lines):
@@ -73,8 +57,8 @@ def visitors(request):
         })
         contact_cards.append({
             'location': location,
-            'phones': VISITOR_PHONES.get(location.slug, []),
-            'email': VISITOR_EMAIL if location == main_location else '',
+            'phones': LOCATION_PHONES.get(location.slug, []),
+            'email': MAIN_LOCATION_EMAIL if location == main_location else '',
         })
 
     context = {

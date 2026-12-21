@@ -3,8 +3,10 @@
 from django.views.generic import DetailView, ListView
 
 from apps.core.preview import is_preview_request
+from apps.core.utils import neighbors
 from apps.events.models import Event
 
+from .contacts import LOCATION_PHONES, MAIN_LOCATION_EMAIL
 from .models import Location
 
 
@@ -36,7 +38,16 @@ class LocationDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['upcoming_events'] = Event.objects.upcoming().filter(location=self.object)[:4]
-        context['other_locations'] = (
-            Location.objects.filter(is_published=True).exclude(pk=self.object.pk)[:3]
+
+        locations = list(
+            Location.objects.filter(is_published=True).order_by('order', 'name')
+        )
+        previous, following = neighbors(locations, self.object)
+        context['prev_location'] = previous
+        context['next_location'] = following
+        context['phones'] = LOCATION_PHONES.get(self.object.slug, [])
+        main_location = locations[0] if locations else None
+        context['email'] = (
+            MAIN_LOCATION_EMAIL if self.object == main_location else ''
         )
         return context

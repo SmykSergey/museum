@@ -3,6 +3,7 @@
 from django.views.generic import DetailView, ListView
 
 from apps.core.preview import is_preview_request
+from apps.core.utils import neighbors
 
 from .models import Event
 
@@ -46,5 +47,12 @@ class EventDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['other_events'] = Event.objects.upcoming().exclude(pk=self.object.pk)[:3]
+        event = self.object
+        if event.is_archived or event.is_past:
+            siblings = Event.objects.archive()
+        else:
+            siblings = Event.objects.upcoming()
+        previous, following = neighbors(siblings, event)
+        context['prev_event'] = previous
+        context['next_event'] = following
         return context

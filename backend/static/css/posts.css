@@ -206,6 +206,17 @@ main.posts.post-page { padding-top: 34px; }
     text-transform: none;
     color: rgba(43, 43, 43, 0.4);
 }
+.post-photo a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.post-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
 .post-text {
     padding: 40px 46px;
@@ -329,3 +340,6 @@ main.posts.post-page { padding-top: 34px; }
 
 /* У картці лише дата праворуч */
 .post-card-top { justify-content: flex-end; }
+
+/* Сторінка без фото: текст на всю ширину */
+.post-layout--text { grid-template-columns: minmax(0, 1fr); }

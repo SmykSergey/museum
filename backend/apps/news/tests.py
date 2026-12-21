@@ -98,6 +98,16 @@ class NewsViewTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_detail_shows_neighbors(self):
+        item = NewsItem.objects.get(title='Новина 1')
+        previous = NewsItem.objects.get(title='Новина 0')
+        following = NewsItem.objects.get(title='Новина 2')
+
+        response = self.client.get(item.get_absolute_url())
+
+        self.assertContains(response, previous.get_absolute_url())
+        self.assertContains(response, following.get_absolute_url())
+
 
 class NewsPhotoGalleryTests(TestCase):
     """Галерея новости: первое фото — главное, остальные в галерее."""
@@ -142,21 +152,20 @@ class NewsPhotoGalleryTests(TestCase):
         response = self.client.get(self.item.get_absolute_url())
 
         html = response.content.decode()
-        self.assertIn('article-gallery', html)
-        self.assertEqual(html.count('article-gallery-item'), 2)
+        self.assertEqual(html.count('class="post-photo"'), 3)
+        self.assertIn('news/test/1.jpg', html)
 
-    def test_gallery_hidden_with_single_photo(self):
+    def test_single_photo_shown_without_gallery(self):
         self.add_photo('1.jpg', 0)
 
         response = self.client.get(self.item.get_absolute_url())
 
-        self.assertNotIn('article-gallery', response.content.decode())
+        html = response.content.decode()
+        self.assertEqual(html.count('class="post-photo"'), 1)
 
-    def test_card_shows_main_photo(self):
+    def test_detail_shows_main_photo(self):
         self.add_photo('1.jpg', 0)
-        self.add_photo('2.jpg', 1)
 
-        response = self.client.get(reverse('news:list'))
+        response = self.client.get(self.item.get_absolute_url())
 
         self.assertContains(response, 'news/test/1.jpg')
-        self.assertNotContains(response, 'news/test/2.jpg')

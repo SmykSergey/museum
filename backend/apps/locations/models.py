@@ -4,6 +4,8 @@
 Музей «Степова Україна», Меморіал 411-ї батареї та Болградський музей.
 """
 
+from urllib.parse import quote
+
 from django.db import models
 from django.urls import reverse
 from django_ckeditor_5.fields import CKEditor5Field
@@ -73,3 +75,18 @@ class Location(models.Model):
     def schedule_lines(self):
         """График работы, разбитый по строкам."""
         return [line.strip() for line in (self.schedule or '').split('\n') if line.strip()]
+
+    @property
+    def map_query(self):
+        """Что подставлять в Google Maps: адрес, а если его нет — название."""
+        return self.address or self.name
+
+    @property
+    def route_url(self):
+        """Ссылка «Прокласти маршрут» в Google Maps."""
+        return 'https://www.google.com/maps/dir/?api=1&destination=%s' % quote(self.map_query)
+
+    @property
+    def map_embed_url(self):
+        """URL для встроенной карты Google Maps."""
+        return 'https://maps.google.com/maps?q=%s&z=16&output=embed' % quote(self.map_query)

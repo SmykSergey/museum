@@ -91,3 +91,14 @@ def transliterated_slug(instance, text, field='slug', max_length=200):
     if not base:
         return ''
     return unique_slug(instance, base, field=field, max_length=max_length)
+
+
+def neighbors(queryset, obj):
+    """Соседние объекты в выборке: (попередній, наступний) или (None, None)."""
+    items = list(queryset)
+    for index, item in enumerate(items):
+        if item.pk == obj.pk:
+            previous = items[index - 1] if index > 0 else None
+            following = items[index + 1] if index + 1 < len(items) else None
+            return previous, following
+    return None, None

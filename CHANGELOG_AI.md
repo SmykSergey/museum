@@ -1,5 +1,44 @@
 # CHANGELOG_AI.md — история изменений проекта
 
+## 2026-12-21 — Остальные страницы макета: «Новини», «Локації», детальные «Події» и архив
+
+**Задача:** перенести на новый дизайн из макета оставшиеся страницы:
+«Новини» (список и страница), детальную «Події», архив подій, «Локації»
+(список и детальная).
+
+**Выполнено:**
+
+- `news`: список (`news_list.html`) и страница новости (`news_detail.html`)
+  переведены на `posts.css` / `post.html`; добавлены переходы к соседним
+  новостям (`prev_item`, `next_item`).
+- `events`: детальная страница и архив переведены на `posts.css`; переходы
+  к соседним событиям (`prev_event`, `next_event`) с учётом актуальных/архивных.
+- `locations`: список и детальная переведены на `locations.css`; у `Location`
+  добавлены свойства `route_url` и `map_embed_url`; контакты площадок вынесены
+  в `apps/locations/contacts.py` (используются также на «Відвідувачам»).
+- `apps/core/utils.py`: общий помощник `neighbors` для соседних объектов.
+- Тесты обновлены и добавлены.
+
+**Изменённые файлы:**
+
+- `backend/apps/news/templates/news/news_list.html`, `news_detail.html`
+- `backend/apps/news/views.py`, `tests.py`
+- `backend/apps/events/templates/events/event_detail.html`, `event_archive.html`
+- `backend/apps/events/views.py`
+- `backend/apps/locations/templates/locations/location_list.html`, `location_detail.html`
+- `backend/apps/locations/models.py`, `views.py`, `tests.py`, `contacts.py` (новый)
+- `backend/apps/core/utils.py`
+- `backend/apps/pages/views.py`
+- `backend/static/css/posts.css`, `locations.css` (новый)
+- `to-do.md`, `ДОКУМЕНТАЦІЯ.md`, `PROJECT_CONTEXT.md`, `CHANGELOG_AI.md`, `NEXT_STEP.md`
+
+**Тестирование:** `python manage.py check` — OK; `makemigrations --check --dry-run`
+— «No changes detected»; `python manage.py test` — 219 тестов, OK.
+
+**Git:** ветка `dev`, коммит и push — см. ниже (обновляется после выполнения).
+
+---
+
 ## 2026-12-20 — Перенос страниц из нового макета: «Експозиція», «Запобігання корупції», новый дизайн «Події»
 
 **Задача:** добавить в Django-проект страницы из `museum_page/museum предварительно конечный/museum/`:

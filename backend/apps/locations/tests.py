@@ -45,6 +45,12 @@ class LocationModelTests(TestCase):
 
         self.assertEqual(str(location), 'Музей Степова Україна')
 
+    def test_route_and_map_urls(self):
+        location = Location.objects.create(name='Музей', address='вул. Гаванна, 4')
+
+        self.assertIn('destination=', location.route_url)
+        self.assertIn('output=embed', location.map_embed_url)
+
 
 class LocationViewTests(TestCase):
     @classmethod
@@ -84,3 +90,15 @@ class LocationViewTests(TestCase):
         response = self.client.get(self.hidden.get_absolute_url())
 
         self.assertEqual(response.status_code, 404)
+
+    def test_list_has_route_link(self):
+        response = self.client.get(reverse('locations:list'))
+
+        self.assertContains(response, 'Маршрут')
+        self.assertContains(response, 'google.com/maps/dir')
+
+    def test_detail_has_map_and_route(self):
+        response = self.client.get(self.location.get_absolute_url())
+
+        self.assertContains(response, 'maps.google.com/maps')
+        self.assertContains(response, 'Прокласти маршрут')
