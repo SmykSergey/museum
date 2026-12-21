@@ -1,5 +1,88 @@
 # CHANGELOG_AI.md — история изменений проекта
 
+## 2026-12-22 — Импорт архива старого сайта history.odessa.ua
+
+**Задача:** перенести согласованное содержимое старого сайта `history.odessa.ua`
+в текущий проект: новости 2005–2026, «Вісник» с текстами статей, держзакупівлі,
+страницы «Партнери» и «Енергоменеджмент»; скрыть демо-новости и демо-закупки.
+
+**Выполнено:**
+
+- Добавлена идемпотентная management-команда `import_old_site`: разбор HTML
+  старого сайта, копирование медиа, докачивание отсутствующих файлов
+  (`--download-missing`), `--dry-run`, выбор частей (`--news`, `--library`,
+  `--procurement`, `--pages`), `--source`, `--limit`.
+- `library`: поле `LibraryArticle.body`; страница статьи
+  `/library/<номер>/articles/<id>/` с текстом, автором, PDF и соседними статьями;
+  список статей выпуска ведёт на страницу текста или на PDF; при отсутствии
+  файла и текста строка не является ссылкой.
+- `pages`: модели `PartnersPage`, `EnergyPage`, `EnergyDocument`; страницы
+  `/about/partners/` и `/about/energy/`, админка, переводы, пункты меню.
+- `procurement`: поле `date_is_exact` (для документов, у которых известен только
+  год), вывод года без фиктивной даты, строки без файла больше не ссылки.
+- `news`: увеличен `max_length` путей `NewsPhoto.image`/`thumb` до 500; команда
+  ограничивает slug импортируемых новостей 80 символами; в карточку новости
+  добавлен класс `article-body` для корректного вывода списков/ссылок.
+- Локальный импорт (dev-база): **793 опубликованные новости** (743 со старого
+  HTML + 50 WP, диапазон 2005-11-07 — 2026-12-12), **6097 фото**; **383 статьи**
+  «Вісника» (335 с текстом, 188 с PDF), 21 выпуск, 6 полных PDF (выпуски 16–21);
+  **606 документов** закупок (596 с файлами; 246 с точностью до года);
+  страница «Партнери» (19 организаций), «Енергоменеджмент» (5 документов).
+- Скрыты 10 демо-новостей и 24 демо-документа закупок (`is_published=False`).
+- Медиа импорта: `media/news` 824 МБ, `media/library` 182 МБ,
+  `media/procurement` 331 МБ, `media/energy` 7 МБ (в git не входят).
+
+**Изменённые файлы:**
+
+- `backend/apps/core/management/commands/import_old_site.py` (новый), `tests.py`
+- `backend/apps/library/models.py`, `views.py`, `urls.py`, `admin.py`, `tests.py`,
+  `templates/library/issue_detail.html`, `templates/library/article_detail.html` (новый),
+  `migrations/0003_libraryarticle_body.py` (новый)
+- `backend/apps/news/models.py`, `templates/news/news_detail.html`,
+  `migrations/0003_alter_newsphoto_image_alter_newsphoto_thumb.py` (новый)
+- `backend/apps/pages/models.py`, `views.py`, `urls.py`, `admin.py`, `translation.py`,
+  `tests.py`, `templates/pages/partners.html` (новый),
+  `templates/pages/energy.html` (новый),
+  `migrations/0003_energydocument_energypage_partnerspage.py` (новый)
+- `backend/apps/procurement/models.py`, `admin.py`, `tests.py`,
+  `templates/procurement/procurement_list.html`,
+  `migrations/0002_procurementdocument_date_is_exact.py` (новый)
+- `backend/templates/base.html`
+- `backend/static/css/pages.css`, `issue.css`, `procurement.css`, `energy.css` (новый)
+- `README.md`, `PROJECT_CONTEXT.md`, `PROJECT_AUDIT.md`, `IMPROVEMENT_PLAN.md`,
+  `NEXT_STEP.md`, `ДОКУМЕНТАЦІЯ.md`, `CHANGELOG_AI.md`
+
+**Тестирование:**
+
+- `python manage.py check` — OK.
+- `python manage.py test` — **241 тест**, OK.
+- `python manage.py makemigrations --check --dry-run` — «No changes detected».
+- `python manage.py check --deploy` — 5 предупреждений (dev-настройки:
+  HSTS, SSL redirect, secure cookies, DEBUG).
+- Импорт проверен: 793 из 793 записей новостей соответствуют базе;
+  `news`/`library`/`procurement` страницы отвечают 200; 9 изображений
+  новостей остались недоступны (404 на старом сайте).
+
+**Миграции:** созданы и применены к локальной dev-базе
+(`library.0003`, `pages.0002–0003`, `procurement.0002`, `news.0003`,
+`exhibits.0002`). Для production нужно выполнить `python manage.py migrate`
+и повторить импорт с архивом старого сайта; медиа и база в git не входят.
+
+**Git:** ветка `dev`; хеш коммита и push будут зафиксированы в следующей записи.
+
+**Оставшиеся проблемы:**
+
+- 9 изображений новостей отсутствуют и на старом сайте (404).
+- 3 статьи «Вісника» без текста и файла (2 страницы старого сайта 404 +
+  «Наші автори» выпуска 10).
+- 10 документов закупок без файла (404 на старом сайте).
+- Английские переводы новых страниц/полей не заполнены.
+- Старый текст «Експозиції» не переносился по согласованию.
+- В шапке сайта по-прежнему нет пункта «Новини»; у архива новостей нет
+  фильтра по годам.
+
+---
+
 ## 2026-12-21 — Остальные страницы макета: «Новини», «Локації», детальные «Події» и архив
 
 **Задача:** перенести на новый дизайн из макета оставшиеся страницы:

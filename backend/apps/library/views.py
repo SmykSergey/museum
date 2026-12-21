@@ -3,7 +3,9 @@
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
 
-from .models import LibraryIssue
+from apps.core.utils import neighbors
+
+from .models import LibraryArticle, LibraryIssue
 
 
 class LibraryListView(ListView):
@@ -81,4 +83,28 @@ class LibraryIssueDetailView(DetailView):
                 .order_by('number').first()
             ),
         })
+        return context
+
+
+class LibraryArticleDetailView(DetailView):
+    """Страница статьи «Вісника» с полным текстом и ссылкой на PDF."""
+
+    model = LibraryArticle
+    template_name = 'library/article_detail.html'
+    context_object_name = 'article'
+
+    def get_queryset(self):
+        return (
+            LibraryArticle.objects
+            .select_related('issue')
+            .filter(issue__is_published=True, issue__number=self.kwargs['number'])
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        siblings = list(self.object.issue.articles.all())
+        previous, following = neighbors(siblings, self.object)
+        context['prev_article'] = previous
+        context['next_article'] = following
+        context['total_articles'] = len(siblings)
         return context

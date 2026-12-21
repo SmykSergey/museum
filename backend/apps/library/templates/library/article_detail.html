@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{{ article.title }} – {% trans 'Вісник музею' %} №{{ article.issue.number|stringformat:"02d" }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{{ article.title }}{% if article.author %} — {{ article.author }}{% endif %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/posts.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/issue.css' %}">
+{% endblock %}
+
+{% block body_class %}posts-page{% endblock %}
+
+{% block content %}
+<main class="posts post-page">
+  <a href="{{ article.issue.get_absolute_url }}" class="post-back">← {% trans 'Випуск' %} №{{ article.issue.number|stringformat:"02d" }}</a>
+
+  <p class="post-kicker">{% trans 'Вісник Одеського історико-краєзнавчого музею' %}</p>
+  <h1 class="post-title">{{ article.title }}</h1>
+  <ul class="post-meta">
+    {% if article.author %}<li>{{ article.author }}</li>{% endif %}
+    {% if article.pages %}<li>{% trans 'Сторінки' %}: {{ article.pages }}</li>{% endif %}
+  </ul>
+
+  {% if article.download_url %}
+    <p class="issue-article-download">
+      <a class="issue-download" href="{{ article.download_url }}" target="_blank" rel="noopener">
+        {% trans 'Завантажити PDF' %}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      </a>
+    </p>
+  {% endif %}
+
+  <div class="post-layout post-layout--text">
+    <div class="post-text article-body">
+      {% if article.body %}
+        {{ article.body|safe }}
+      {% else %}
+        <p>{% trans 'Текст статті доступний у PDF.' %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="post-pager" aria-label="{% trans 'Інші статті випуску' %}">
+    {% if prev_article %}
+      <a class="post-pager-prev" href="{{ prev_article.get_absolute_url }}">← {{ prev_article.title }}</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    <a class="post-pager-all" href="{{ article.issue.get_absolute_url }}">{% trans 'До випуску' %}</a>
+    {% if next_article %}
+      <a class="post-pager-next" href="{{ next_article.get_absolute_url }}">{{ next_article.title }} →</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+  </nav>
+</main>
+{% endblock %}

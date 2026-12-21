@@ -36,9 +36,12 @@ class NewsPhoto(models.Model):
     news = models.ForeignKey(
         'NewsItem', verbose_name='новина', on_delete=models.CASCADE, related_name='photos',
     )
-    image = models.ImageField('фото', upload_to=news_photo_path)
+    image = models.ImageField(
+        'фото', upload_to=news_photo_path, max_length=500,
+    )
     thumb = models.ImageField(
         'мініатюра', upload_to=news_thumb_path, blank=True, editable=False,
+        max_length=500,
         help_text='Створюється автоматично: зменшена копія для карток.',
     )
     caption = models.CharField('підпис', max_length=250, blank=True)

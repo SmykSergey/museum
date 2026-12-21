@@ -8,7 +8,10 @@ from django.urls import reverse
 from apps.exhibits.models import Exhibit
 from apps.locations.models import Location
 
-from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
+from .models import (
+    AboutPage, AnticorruptionDocument, AnticorruptionPage, EnergyDocument,
+    EnergyPage, HistoryPage, PartnersPage,
+)
 
 
 class SingletonTests(TestCase):
@@ -219,3 +222,79 @@ class AnticorruptionViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Запобігання корупції')
+
+
+class PartnersPageTests(TestCase):
+    def test_url(self):
+        self.assertEqual(reverse('pages:partners'), '/about/partners/')
+
+    def test_page_shows_content(self):
+        page = PartnersPage.load()
+        page.title = 'Наукові партнери'
+        page.lede = 'Установи, з якими співпрацює музей.'
+        page.body = '<ul><li>Одеський національний університет</li></ul>'
+        page.save()
+
+        response = self.client.get(reverse('pages:partners'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Наукові партнери')
+        self.assertContains(response, 'Установи, з якими співпрацює музей.')
+        self.assertContains(response, 'Одеський національний університет')
+
+    def test_page_is_single(self):
+        PartnersPage.load()
+        PartnersPage.load()
+
+        self.assertEqual(PartnersPage.objects.count(), 1)
+
+
+class EnergyPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        page = EnergyPage.load()
+        page.title = 'Енергоменеджмент'
+        page.lede = 'Документи енергетичної політики музею.'
+        page.save()
+        cls.published = EnergyDocument.objects.create(
+            title='Декларація енергетичної політики',
+            external_url='https://example.com/declaration.pdf',
+            order=10,
+        )
+        cls.hidden = EnergyDocument.objects.create(
+            title='Чернетка документа',
+            is_published=False,
+        )
+
+    def test_url(self):
+        self.assertEqual(reverse('pages:energy'), '/about/energy/')
+
+    def test_page_shows_documents(self):
+        response = self.client.get(reverse('pages:energy'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Енергоменеджмент')
+        self.assertContains(response, 'Документи енергетичної політики музею.')
+        self.assertContains(response, self.published.title)
+        self.assertContains(response, self.published.external_url)
+        self.assertNotContains(response, self.hidden.title)
+
+    def test_document_download_url(self):
+        self.assertEqual(
+            self.published.download_url,
+            'https://example.com/declaration.pdf',
+        )
+
+    def test_page_without_documents(self):
+        EnergyDocument.objects.all().delete()
+
+        response = self.client.get(reverse('pages:energy'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Документи незабаром з’являться.')
+
+    def test_navigation_contains_new_sections(self):
+        response = self.client.get(reverse('pages:about'))
+
+        self.assertContains(response, reverse('pages:partners'))
+        self.assertContains(response, reverse('pages:energy'))

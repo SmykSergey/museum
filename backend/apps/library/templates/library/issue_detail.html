@@ -65,16 +65,28 @@
       <ol class="issue-list">
         {% for article in articles %}
           <li class="issue-article">
-            <a href="{{ article.download_url|default:'#' }}"
-               {% if article.download_url %}target="_blank" rel="noopener"{% endif %}>
-              <span class="issue-article-idx">{{ article.position|stringformat:"02d" }}</span>
-              <span class="issue-article-body">
-                <span class="issue-article-title">{{ article.title }}</span>
-                {% if article.author %}<span class="issue-article-author">{{ article.author }}</span>{% endif %}
+            {% if article.body or article.download_url %}
+              <a href="{% if article.body %}{{ article.get_absolute_url }}{% else %}{{ article.download_url }}{% endif %}"
+                 class="issue-article-link"
+                 {% if not article.body %}target="_blank" rel="noopener"{% endif %}>
+                <span class="issue-article-idx">{{ article.position|stringformat:"02d" }}</span>
+                <span class="issue-article-body">
+                  <span class="issue-article-title">{{ article.title }}</span>
+                  {% if article.author %}<span class="issue-article-author">{{ article.author }}</span>{% endif %}
+                </span>
+                <span class="issue-article-pages">{% if article.pages %}с. {{ article.pages }}{% endif %}</span>
+                <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+              </a>
+            {% else %}
+              <span class="issue-article-link">
+                <span class="issue-article-idx">{{ article.position|stringformat:"02d" }}</span>
+                <span class="issue-article-body">
+                  <span class="issue-article-title">{{ article.title }}</span>
+                  {% if article.author %}<span class="issue-article-author">{{ article.author }}</span>{% endif %}
+                </span>
+                <span class="issue-article-pages">{% if article.pages %}с. {{ article.pages }}{% endif %}</span>
               </span>
-              <span class="issue-article-pages">{% if article.pages %}с. {{ article.pages }}{% endif %}</span>
-              <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-            </a>
+            {% endif %}
           </li>
         {% endfor %}
       </ol>

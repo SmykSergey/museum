@@ -206,3 +206,111 @@ class Custom404Tests(TestCase):
         self.assertContains(response, 'Герої не вмирають', status_code=404)
         self.assertNotContains(response, 'Traceback', status_code=404)
         self.assertTemplateUsed(response, '404.html')
+
+
+class OldSiteImportHelpersTests(TestCase):
+    """Разбор HTML старого сайта (без обращения к реальному архиву)."""
+
+    def test_parse_old_date_formats(self):
+        from apps.core.management.commands.import_old_site import parse_old_date
+
+        cases = {
+            '7 декабря 2005 г.': '2005-12-07',
+            '27-28 апреля 2006 г.': '2006-04-27',
+            'февраль 2006 г.': '2006-02-01',
+            'з 26 грудня 2015 р. по 28 січня 2016 р.': '2015-12-26',
+            'з 02 лютого по 13 березня 2022 р.': '2022-02-02',
+            '05 грудня 2025 р.': '2025-12-05',
+            '2023 р.': '2023-01-01',
+        }
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(str(parse_old_date(value, 2010)), expected)
+
+    def test_date_typo_falls_back_to_archive_year(self):
+        from apps.core.management.commands.import_old_site import parse_old_date
+
+        self.assertEqual(
+            str(parse_old_date('10 апреля 1944 года', 2012)), '2012-04-10',
+        )
+
+    def test_news_index_parses_date_title_and_href(self):
+        from apps.core.management.commands.import_old_site import parse_news_index
+
+        html = '''
+        <font color="#ff0000"><b> 27 грудня 2024 р. </b></font>
+        <hr color="#0000ff" size="1">
+        <b> ТВОРЧА МАГІЯ РІЗДВА </b>
+        <a href="news/news713u.htm"><font> (читать)</font></a>
+        '''
+        entries = parse_news_index(html, 2024)
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]['href'], 'news/news713u.htm')
+        self.assertEqual(entries[0]['title'], 'ТВОРЧА МАГІЯ РІЗДВА')
+        self.assertEqual(entries[0]['date_label'], '27 грудня 2024 р.')
+
+    def test_vestnik_entries_skip_contents_and_pick_author(self):
+        from apps.core.management.commands.import_old_site import parse_vestnik_entries
+
+        html = '''
+        <a href="publication1/stat01.htm"><i>Статья первая</i></a>
+        &nbsp;<font color="#ff0000"><small>Иван Петров</small></font>
+        <a href="publication1/publication1.htm"><i>Содержание</i></a>
+        <a href="publication1/stat01.htm"><i>Статья первая</i></a>
+        <a href="publication1/stat02.htm"><i>Статья вторая</i></a>
+        &nbsp;<font color="#ff0000"><small>Мария Коваль</small></font>
+        '''
+        entries = parse_vestnik_entries(html, 1)
+
+        self.assertEqual(
+            [(e['href'], e['title'], e['author']) for e in entries],
+            [
+                ('publication1/stat01.htm', 'Статья первая', 'Иван Петров'),
+                ('publication1/stat02.htm', 'Статья вторая', 'Мария Коваль'),
+            ],
+        )
+
+    def test_leading_title_is_removed_but_body_container_is_kept(self):
+        from apps.core.management.commands.import_old_site import strip_leading_noise
+
+        body = '<big>\nУважаемые Друзья!<br><br>Текст поздравления.</big>'
+        cleaned = strip_leading_noise(body, 'Уважаемые Друзья!')
+
+        self.assertIn('Текст поздравления.', cleaned)
+
+        body = '<b>Выставка</b><br><br>Текст о выставке.'
+        cleaned = strip_leading_noise(body, 'Выставка')
+        self.assertNotIn('<b>Выставка</b>', cleaned)
+        self.assertIn('Текст о выставке.', cleaned)
+
+    def test_sanitize_removes_active_content(self):
+        from apps.core.management.commands.import_old_site import sanitize_html
+
+        cleaned = sanitize_html(
+            '<p onclick="evil()">Текст</p><script>evil()</script>'
+            '<a href="javascript:evil()">ссылка</a>',
+        )
+
+        self.assertIn('Текст', cleaned)
+        self.assertNotIn('script', cleaned)
+        self.assertNotIn('onclick', cleaned)
+        self.assertNotIn('javascript:', cleaned)
+
+    def test_tender_date_from_ua_id_and_title(self):
+        from apps.core.management.commands.import_old_site import Command
+
+        command = Command()
+        self.assertEqual(
+            str(command._extract_tender_date(
+                'UA-2021-03-01-001917-a-limited-reporting zvit',
+            )),
+            '2021-03-01',
+        )
+        self.assertEqual(
+            str(command._extract_tender_date(
+                'Зміни до РП КУ ОІКМ від 23.01.2026',
+            )),
+            '2026-01-23',
+        )
+        self.assertIsNone(command._extract_tender_date('Зміни до РП'))

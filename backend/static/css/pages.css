@@ -260,6 +260,10 @@ a.location-card:hover .location-name {
     overflow-wrap: anywhere;
 }
 
+.article-body--narrow {
+    max-width: 980px;
+}
+
 .article-body p {
     margin-bottom: 16px;
 }

@@ -58,12 +58,22 @@
         <ul class="proc-docs">
           {% for doc in group.list %}
             <li class="proc-doc">
-              <a href="{{ doc.download_url|default:'#' }}"
-                 {% if doc.download_url %}target="_blank" rel="noopener"{% endif %}>
-                <span class="proc-doc-date">{{ doc.date|date:"d.m.Y" }}</span>
-                <span class="proc-doc-name">{{ doc.title }}</span>
-                <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-              </a>
+              {% if doc.download_url %}
+                <a href="{{ doc.download_url }}" class="proc-doc-link" target="_blank" rel="noopener">
+                  <span class="proc-doc-date">
+                    {% if doc.date_is_exact %}{{ doc.date|date:"d.m.Y" }}{% else %}{{ doc.date.year }} р.{% endif %}
+                  </span>
+                  <span class="proc-doc-name">{{ doc.title }}</span>
+                  <svg class="proc-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                </a>
+              {% else %}
+                <span class="proc-doc-link proc-doc-link--disabled">
+                  <span class="proc-doc-date">
+                    {% if doc.date_is_exact %}{{ doc.date|date:"d.m.Y" }}{% else %}{{ doc.date.year }} р.{% endif %}
+                  </span>
+                  <span class="proc-doc-name">{{ doc.title }}</span>
+                </span>
+              {% endif %}
             </li>
           {% endfor %}
         </ul>

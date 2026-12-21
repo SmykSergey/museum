@@ -3,7 +3,10 @@
 from django.contrib import admin
 from modeltranslation.admin import TabbedTranslationAdmin
 
-from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
+from .models import (
+    AboutPage, AnticorruptionDocument, AnticorruptionPage, EnergyDocument,
+    EnergyPage, HistoryPage, PartnersPage,
+)
 
 
 @admin.register(AboutPage)
@@ -70,6 +73,47 @@ class AnticorruptionDocumentAdmin(TabbedTranslationAdmin):
     search_fields = ('title',)
     date_hierarchy = 'date'
     ordering = ('-date',)
+
+    @admin.display(description='файл', boolean=True)
+    def has_file(self, obj):
+        return bool(obj.file or obj.external_url)
+
+
+@admin.register(PartnersPage)
+class PartnersPageAdmin(TabbedTranslationAdmin):
+    fieldsets = (
+        ('Заголовок', {'fields': ('title', 'lede')}),
+        ('Текст', {'fields': ('body',)}),
+    )
+
+    def has_add_permission(self, request):
+        return not PartnersPage.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(EnergyPage)
+class EnergyPageAdmin(TabbedTranslationAdmin):
+    fieldsets = (
+        ('Заголовок', {'fields': ('title', 'lede')}),
+        ('Текст', {'fields': ('body',)}),
+    )
+
+    def has_add_permission(self, request):
+        return not EnergyPage.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(EnergyDocument)
+class EnergyDocumentAdmin(TabbedTranslationAdmin):
+    list_display = ('title', 'order', 'has_file', 'is_published')
+    list_editable = ('order', 'is_published')
+    list_filter = ('is_published',)
+    search_fields = ('title',)
+    ordering = ('order', 'id')
 
     @admin.display(description='файл', boolean=True)
     def has_file(self, obj):

@@ -6,7 +6,10 @@ from apps.exhibits.models import Exhibit
 from apps.locations.contacts import LOCATION_PHONES, MAIN_LOCATION_EMAIL
 from apps.locations.models import Location
 
-from .models import AboutPage, AnticorruptionDocument, AnticorruptionPage, HistoryPage
+from .models import (
+    AboutPage, AnticorruptionDocument, AnticorruptionPage, EnergyDocument,
+    EnergyPage, HistoryPage, PartnersPage,
+)
 
 
 def _schedule_rows(lines):
@@ -98,3 +101,18 @@ def anticorruption(request):
         'total': published.count(),
     }
     return render(request, 'pages/anticorruption.html', context)
+
+def partners(request):
+    """Страница «Партнери»."""
+    page = PartnersPage.load()
+    return render(request, 'pages/partners.html', {'page': page})
+
+
+def energy(request):
+    """Страница «Енергоменеджмент»: документы энергетической политики."""
+    page = EnergyPage.load()
+    documents = EnergyDocument.objects.filter(is_published=True)
+    return render(request, 'pages/energy.html', {
+        'page': page,
+        'documents': documents,
+    })

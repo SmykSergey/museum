@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{{ page.title }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{{ page.lede|default:page.title|truncatechars:180 }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/visitors.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/anticorruption.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/energy.css' %}">
+{% endblock %}
+
+{% block body_class %}ac-page{% endblock %}
+
+{% block content %}
+<main class="visitors">
+  <section class="v-head">
+    <div class="v-wrap">
+      <div>
+        <h1 class="v-title">{{ page.title }}</h1>
+        {% if page.lede %}<p class="v-lede">{{ page.lede }}</p>{% endif %}
+      </div>
+      <nav class="v-breadcrumbs" aria-label="{% trans 'Навігаційний ланцюжок' %}">
+        <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a>
+        <span class="sep">/</span>
+        <a href="{% url 'pages:about' %}">{% trans 'Про музей' %}</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{{ page.title }}</span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="v-section" id="documents">
+    <div class="v-wrap">
+      <div class="ac-docs-head">
+        <div>
+          <p class="v-eyebrow">{% trans 'Офіційні матеріали' %}</p>
+          <h2 class="v-title">{% trans 'Документи' %}</h2>
+        </div>
+      </div>
+
+      {% if page.body %}
+        <div class="article-body article-body--narrow energy-intro">{{ page.body|safe }}</div>
+      {% endif %}
+
+      <ul class="ac-docs">
+        {% for doc in documents %}
+          <li>
+            {% if doc.download_url %}
+              <a href="{{ doc.download_url }}" class="ac-doc ac-doc--simple" target="_blank" rel="noopener">
+                <span class="ac-doc-title">{{ doc.title }}</span>
+                <svg class="ac-doc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            {% else %}
+              <span class="ac-doc ac-doc--simple">
+                <span class="ac-doc-title">{{ doc.title }}</span>
+              </span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li><p class="ac-empty">{% trans 'Документи незабаром з’являться.' %}</p></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+</main>
+{% endblock %}

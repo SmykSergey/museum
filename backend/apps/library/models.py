@@ -2,6 +2,7 @@
 
 from django.db import models
 from django.urls import reverse
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 class LibraryIssue(models.Model):
@@ -77,6 +78,11 @@ class LibraryArticle(models.Model):
         'зовнішнє посилання', blank=True,
         help_text='Якщо файл лежить на іншому сайті — вкажіть посилання.',
     )
+    body = CKEditor5Field(
+        'текст статті', blank=True, config_name='default',
+        help_text='Повний текст статті. Якщо він порожній, відвідувач '
+                  'побачить посилання на PDF.',
+    )
     order = models.PositiveSmallIntegerField('порядок', default=0)
 
     class Meta:
@@ -93,3 +99,8 @@ class LibraryArticle(models.Model):
         if self.file:
             return self.file.url
         return self.external_url or ''
+
+    def get_absolute_url(self):
+        return reverse('library:article', kwargs={
+            'number': self.issue.number, 'pk': self.pk,
+        })

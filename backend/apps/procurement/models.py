@@ -10,6 +10,11 @@ class ProcurementDocument(models.Model):
         'дата документа',
         help_text='За цією датою документи групуються за роками.',
     )
+    date_is_exact = models.BooleanField(
+        'точна дата', default=True,
+        help_text='Зніміть галочку, якщо відома лише дата в межах року '
+                  '(тоді на сайті показується тільки рік).',
+    )
     title = models.CharField('назва документа', max_length=400)
     file = models.FileField(
         'файл', upload_to='procurement/', blank=True,

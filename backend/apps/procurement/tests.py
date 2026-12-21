@@ -83,3 +83,18 @@ class ProcurementViewTests(TestCase):
         response = self.client.get(reverse('procurement:list'))
 
         self.assertEqual(response.context['total'], 2)
+
+
+class ProcurementYearOnlyDateTests(TestCase):
+    def test_year_only_date_shows_only_year(self):
+        ProcurementDocument.objects.create(
+            date=date(2021, 1, 1),
+            date_is_exact=False,
+            title='Архівний документ',
+        )
+
+        response = self.client.get(reverse('procurement:list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '2021 р.')
+        self.assertNotContains(response, '01.01.2021')

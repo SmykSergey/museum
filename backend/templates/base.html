@@ -34,7 +34,9 @@
         <div class="nav-submenu">
           <a href="{% url 'pages:about' %}"{% if request.resolver_match.url_name == 'about' %} class="active"{% endif %}>{% trans 'Про музей' %}</a>
           <a href="{% url 'exhibits:list' %}"{% if request.resolver_match.app_name == 'exhibits' %} class="active"{% endif %}>{% trans 'Експозиція' %}</a>
+          <a href="{% url 'pages:partners' %}"{% if request.resolver_match.url_name == 'partners' %} class="active"{% endif %}>{% trans 'Партнери' %}</a>
           <a href="{% url 'pages:anticorruption' %}"{% if request.resolver_match.url_name == 'anticorruption' %} class="active"{% endif %}>{% trans 'Запобігання корупції' %}</a>
+          <a href="{% url 'pages:energy' %}"{% if request.resolver_match.url_name == 'energy' %} class="active"{% endif %}>{% trans 'Енергоменеджмент' %}</a>
           <a href="{% url 'procurement:list' %}"{% if request.resolver_match.app_name == 'procurement' %} class="active"{% endif %}>{% trans 'Державні закупівлі' %}</a>
         </div>
       </div>

@@ -92,6 +92,15 @@
     stroke-linejoin: round;
 }
 
+.issue-article-download {
+    margin-top: 26px;
+    text-align: center;
+}
+
+.issue-article-download .issue-download {
+    margin-left: 0;
+}
+
 /* ---- Список статей ---- */
 
 .issue-list {
@@ -102,7 +111,7 @@
     border-bottom: 1px solid rgba(43, 43, 43, 0.12);
 }
 
-.issue-article a {
+.issue-article-link {
     display: grid;
     grid-template-columns: 90px minmax(0, 1fr) 140px 24px;
     align-items: center;
@@ -146,14 +155,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-.issue-article a:hover {
+a.issue-article-link:hover {
     color: #731C1E;
     background: rgba(222, 216, 204, 0.35);
     padding-left: 14px;
     padding-right: 14px;
 }
 
-.issue-article a:hover .proc-doc-arrow {
+a.issue-article-link:hover .proc-doc-arrow {
     transform: translateX(4px);
 }
 
@@ -207,7 +216,7 @@
 /* ===================== ADAPTIVE ====================== */
 
 @media (max-width: 1000px) {
-    .issue-article a {
+    .issue-article-link {
         grid-template-columns: 60px minmax(0, 1fr) 24px;
     }
 
@@ -242,7 +251,7 @@
         align-self: flex-start;
     }
 
-    .issue-article a {
+    .issue-article-link {
         grid-template-columns: 40px minmax(0, 1fr) 20px;
         gap: 14px;
         padding: 20px 0;

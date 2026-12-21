@@ -168,3 +168,76 @@ class AnticorruptionDocument(models.Model):
         if self.file:
             return self.file.url
         return self.external_url or ''
+
+
+class PartnersPage(SingletonModel):
+    """Страница «Партнери»: научные и культурные партнёры музея."""
+
+    title = models.CharField('заголовок', max_length=200, default='Партнери')
+    lede = models.TextField(
+        'підзаголовок', blank=True,
+        help_text='Короткий опис розділу під заголовком.',
+    )
+    body = CKEditor5Field('текст', blank=True, config_name='default')
+
+    class Meta:
+        verbose_name = 'сторінка «Партнери»'
+        verbose_name_plural = 'сторінка «Партнери»'
+
+    def __str__(self):
+        return self.title
+
+
+class EnergyPage(SingletonModel):
+    """Страница «Енергоменеджмент»: документы энергетической политики."""
+
+    title = models.CharField('заголовок', max_length=200, default='Енергоменеджмент')
+    lede = models.TextField(
+        'підзаголовок', blank=True,
+        help_text='Короткий опис розділу під заголовком.',
+    )
+    body = CKEditor5Field('текст', blank=True, config_name='default')
+
+    class Meta:
+        verbose_name = 'сторінка «Енергоменеджмент»'
+        verbose_name_plural = 'сторінка «Енергоменеджмент»'
+
+    def __str__(self):
+        return self.title
+
+
+class EnergyDocument(models.Model):
+    """Документ раздела «Енергоменеджмент»."""
+
+    title = models.CharField('назва документа', max_length=400)
+    file = models.FileField(
+        'файл', upload_to='energy/', blank=True,
+        help_text='PDF, зображення або інший файл документа.',
+    )
+    external_url = models.URLField(
+        'зовнішнє посилання', blank=True,
+        help_text='Якщо документ лежить на іншому сайті — вкажіть посилання.',
+    )
+    order = models.PositiveSmallIntegerField(
+        'порядок', default=0,
+        help_text='Менше число — вище у списку.',
+    )
+    is_published = models.BooleanField(
+        'опубліковано', default=True,
+        help_text='Зніміть галочку, щоб приховати документ із сайту.',
+    )
+    created_at = models.DateTimeField('створено', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'документ «Енергоменеджмент»'
+        verbose_name_plural = 'документи «Енергоменеджмент»'
+        ordering = ('order', 'id')
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def download_url(self):
+        if self.file:
+            return self.file.url
+        return self.external_url or ''

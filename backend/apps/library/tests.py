@@ -225,3 +225,73 @@ class LibraryIssueDetailTests(TestCase):
         response = self.client.get(reverse('library:list'))
 
         self.assertContains(response, reverse('library:detail', args=[2]))
+
+
+class LibraryArticlePageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.issue = LibraryIssue.objects.create(number=2)
+        cls.hidden_issue = LibraryIssue.objects.create(number=99, is_published=False)
+        cls.with_text = LibraryArticle.objects.create(
+            issue=cls.issue,
+            title='Археологія Одеси',
+            author='Іван Петренко',
+            body='<p>Повний текст статті.</p>',
+            order=10,
+        )
+        cls.only_pdf = LibraryArticle.objects.create(
+            issue=cls.issue,
+            title='Стаття лише в PDF',
+            author='Марія Коваль',
+            external_url='https://example.com/article.pdf',
+            order=20,
+        )
+        cls.hidden_article = LibraryArticle.objects.create(
+            issue=cls.hidden_issue,
+            title='Чернетка',
+            body='<p>Прихований випуск.</p>',
+        )
+
+    def test_article_absolute_url(self):
+        self.assertEqual(
+            self.with_text.get_absolute_url(),
+            '/library/2/articles/%s/' % self.with_text.pk,
+        )
+
+    def test_article_page_shows_body_and_author(self):
+        response = self.client.get(self.with_text.get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Археологія Одеси')
+        self.assertContains(response, 'Іван Петренко')
+        self.assertContains(response, 'Повний текст статті.')
+        self.assertEqual(response.context['prev_article'], None)
+        self.assertEqual(response.context['next_article'], self.only_pdf)
+
+    def test_article_page_shows_pdf_link_when_no_body(self):
+        response = self.client.get(self.only_pdf.get_absolute_url())
+
+        self.assertContains(response, 'Завантажити PDF')
+        self.assertContains(response, 'https://example.com/article.pdf')
+        self.assertContains(response, 'Текст статті доступний у PDF.')
+
+    def test_article_page_hides_unpublished_issue(self):
+        response = self.client.get(self.hidden_article.get_absolute_url())
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_article_belongs_to_issue_in_url(self):
+        LibraryIssue.objects.create(number=1)
+
+        response = self.client.get(reverse(
+            'library:article',
+            kwargs={'number': 1, 'pk': self.with_text.pk},
+        ))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_issue_list_links_to_article_page_and_pdf(self):
+        response = self.client.get(reverse('library:detail', args=[2]))
+
+        self.assertContains(response, self.with_text.get_absolute_url())
+        self.assertContains(response, 'https://example.com/article.pdf')

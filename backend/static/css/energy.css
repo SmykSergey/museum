@@ -1,0 +1,10 @@
+/* Енергоменеджмент: список документів. Основні стилі — у visitors.css
+   та anticorruption.css. */
+
+.ac-doc--simple {
+    grid-template-columns: minmax(0, 1fr) 40px;
+}
+
+.energy-intro {
+    margin-bottom: 40px;
+}

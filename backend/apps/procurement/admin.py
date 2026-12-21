@@ -8,7 +8,7 @@ from .models import ProcurementDocument
 
 @admin.register(ProcurementDocument)
 class ProcurementDocumentAdmin(TabbedTranslationAdmin):
-    list_display = ('date', 'title', 'has_file', 'is_published')
+    list_display = ('date', 'date_is_exact', 'title', 'has_file', 'is_published')
     list_editable = ('is_published',)
     list_filter = ('is_published', 'date')
     search_fields = ('title',)

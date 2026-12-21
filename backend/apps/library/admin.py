@@ -11,7 +11,7 @@ class LibraryArticleInline(admin.TabularInline):
 
     model = LibraryArticle
     extra = 1
-    fields = ('title', 'author', 'pages', 'order', 'file', 'external_url')
+    fields = ('title', 'author', 'pages', 'order', 'file', 'external_url', 'body')
     ordering = ('order', 'id')
 
 

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static i18n ui %}
+
+{% block title %}{{ page.title }} – {% trans 'Одеський історико-краєзнавчий музей' %}{% endblock %}
+{% block meta_description %}{{ page.lede|default:page.title|truncatechars:180 }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static_v 'css/visitors.css' %}">
+{% endblock %}
+
+{% block body_class %}partners-page{% endblock %}
+
+{% block content %}
+<main class="visitors">
+  <section class="v-head">
+    <div class="v-wrap">
+      <div>
+        <h1 class="v-title">{{ page.title }}</h1>
+        {% if page.lede %}<p class="v-lede">{{ page.lede }}</p>{% endif %}
+      </div>
+      <nav class="v-breadcrumbs" aria-label="{% trans 'Навігаційний ланцюжок' %}">
+        <a href="{% url 'core:home' %}">{% trans 'Головна' %}</a>
+        <span class="sep">/</span>
+        <a href="{% url 'pages:about' %}">{% trans 'Про музей' %}</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{{ page.title }}</span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-wrap">
+      {% if page.body %}
+        <div class="article-body article-body--narrow">{{ page.body|safe }}</div>
+      {% else %}
+        <p class="empty-state">{% trans 'Інформація про партнерів незабаром з’явиться.' %}</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}
