@@ -35,7 +35,8 @@
 **Тестирование:** `python manage.py check` — OK; `makemigrations --check --dry-run`
 — «No changes detected»; `python manage.py test` — 219 тестов, OK.
 
-**Git:** ветка `dev`, коммит и push — см. ниже (обновляется после выполнения).
+**Git:** ветка `dev`. Коммит `41619e5`. Push в `origin/dev` выполнен:
+`886ceee..41619e5 dev -> dev`.
 
 ---
 
