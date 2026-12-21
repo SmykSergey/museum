@@ -58,7 +58,7 @@ python manage.py runserver 8010
 | Енергоменеджмент | `/about/energy/` |
 | Відвідувачам | `/visitors/` |
 | Новини | `/news/`, `/news/<slug>/` |
-| Події та архів | `/events/`, `/events/archive/`, `/events/<slug>/` |
+| Події (усі опубліковані) та архів | `/events/`, `/events/<slug>/`, `/events/archive/` |
 | Локації | `/locations/`, `/locations/<slug>/` |
 | Герої: портал періодів | `/geroi/` |
 | Герої: вибір періоду | `/geroi/2022/`, `/geroi/2014/` |
