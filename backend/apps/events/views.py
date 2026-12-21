@@ -9,7 +9,7 @@ from .models import Event
 
 
 class EventListView(ListView):
-    """Актуальные события: ближайшие первыми."""
+    """Все опубликованные события: сначала новые."""
 
     model = Event
     template_name = 'events/event_list.html'
@@ -17,7 +17,7 @@ class EventListView(ListView):
     paginate_by = 6
 
     def get_queryset(self):
-        return Event.objects.upcoming()
+        return Event.objects.published().order_by('-starts_at', '-id')
 
 
 class EventArchiveView(ListView):

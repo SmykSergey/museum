@@ -34,12 +34,11 @@
         </span>
       </a>
     {% empty %}
-      <p class="posts-empty">{% trans 'Найближчим часом подій не заплановано.' %}</p>
+      <p class="posts-empty">{% trans 'Подій поки немає.' %}</p>
     {% endfor %}
   </div>
 
   {% include 'includes/pagination.html' %}
 
-  <a href="{% url 'events:archive' %}" class="btn-archive">{% trans 'Архів' %}</a>
 </main>
 {% endblock %}

@@ -110,13 +110,14 @@ class EventViewTests(TestCase):
             title='Чернетка', starts_at=now + timedelta(days=3), is_published=False,
         )
 
-    def test_list_shows_only_upcoming(self):
+    def test_list_shows_all_published_events(self):
         response = self.client.get(reverse('events:list'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Майбутня подія')
-        self.assertNotContains(response, 'Минула подія')
+        self.assertContains(response, 'Минула подія')
         self.assertNotContains(response, 'Чернетка')
+        self.assertNotContains(response, 'btn-archive')
 
     def test_archive_shows_only_past(self):
         response = self.client.get(reverse('events:archive'))
