@@ -5,6 +5,11 @@
 **Ветка:** `dev`  
 **Дата исследования:** 17.12.2026
 
+> **Обновление 2026-12-22.** Закрыт T1.1; добавлена native-конфигурация VPS
+> (Nginx + Gunicorn + PostgreSQL + systemd), выполнен тестовый деплой по IP.
+> Ниже сохранены результаты исходного исследования от 17.12.2026; актуальные
+> счётчики тестов обновлены до 244.
+
 Документ описывает фактически реализованное в рабочем дереве проекта, а не только заявленное в README и планах. Исследование выполнено по исходникам, шаблонам, конфигурации, URL-маршрутам, моделям, админке, тестам, management-командам и сценариям развёртывания. Функции, которых нет в коде, описаны как отсутствующие или планируемые, а не как реализованные.
 
 **Проверка на момент исследования**
@@ -1016,7 +1021,7 @@ NewsItem 1 ──< NewsPhoto      (CASCADE)
 
 ### 12.1. Локальный запуск
 
-Требования: Python 3.12+ (локально 3.13), Docker, PostgreSQL 16 (контейнер), `git`. Сценарий из README:
+Требования: Python 3.12+ (локально 3.14), Docker, PostgreSQL 16 (контейнер), `git`. Сценарий из README:
 
 ```bash
 docker run -d --name museum-postgres \
@@ -1127,32 +1132,35 @@ python scripts/kiosk_sync.py --force
 - `scripts/db_dump.sh` требует запущенный Docker-контейнер `museum-postgres`.
 - Дампы: `backups/museum-ГГГГММДД-ЧЧММ.sql.gz`; по умолчанию хранятся 20 последних, `--keep N` меняет число.
 - Проверка целостности gzip; фото в дамп не входят.
+- На VPS backup/restore через `pg_dump`/`pg_restore` и резервная копия `media/` описаны в `deploy/README.md`.
 - Автоматического расписания бэкапов и бэкапа `media/` в репозитории нет.
 
 ### 12.9. Продакшен: фактическое состояние
 
 Реализовано:
 
-- отдельные `prod.py` с security-настройками;
+- отдельные `prod.py` с security-настройками и исправленный выбор окружения (T1.1);
 - WSGI/ASGI entrypoints;
 - требования к `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`;
 - настройки статики/медиа;
 - gzip;
-- логирование.
+- логирование;
+- Gunicorn 27.0.1 в зависимостях и `deploy/gunicorn.conf.py`;
+- native-конфигурация: Nginx 1.24, PostgreSQL 16, systemd-сервис `museum`, `deploy/systemd/museum.service`;
+- `deploy/nginx/museum.conf.example`, `deploy/museum.env.example`, `deploy/deploy.sh`;
+- автоматический `git pull --ff-only`, `pip install`, `migrate`, `collectstatic`, restart и healthcheck в `deploy/deploy.sh`;
+- тестовый VPS: работает по IP `185.168.131.218` с self-signed TLS; `check --deploy` — без предупреждений; полный набор 244 тестов проходит на Python 3.12.3.
 
 Не реализовано/не подтверждено:
 
-- Gunicorn или иной WSGI-сервер в зависимостях;
-- `Dockerfile`;
-- `docker-compose.yml`;
-- конфигурация Nginx;
-- TLS/сертификаты Certbot;
-- автоматический `migrate`/`collectstatic` при деплое;
+- `Dockerfile` и `docker-compose.yml` (Docker используется только для локальной PostgreSQL);
+- публичный домен и Let's Encrypt (для тестового стенда используется self-signed TLS);
 - CI/CD;
-- health-check контейнера приложения;
-- production-проверка запуска.
+- автоматическое расписание backup/restore и бэкап media;
+- мониторинг и алерты;
+- hardening SSH: сейчас `PermitRootLogin yes` и `PasswordAuthentication yes`; для production нужен отдельный deploy-пользователь и key-only вход.
 
-Поэтому описание в README/`ДОКУМЕНТАЦІЯ.md` о «Django + PostgreSQL + Docker + Nginx + Gunicorn» относится к плану/цели, а не к полностью поставляемой конфигурации. Для деплоя нужна отдельная инфраструктурная задача.
+Native-конфигурация теперь поставляется из репозитория; Docker-контур остаётся необязательной альтернативой. Тестовый стенд по IP является staging-проверкой, а не публичным production-запуском.
 
 ### 12.10. Тестирование и проверки
 

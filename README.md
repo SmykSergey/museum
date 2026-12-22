@@ -55,7 +55,7 @@ python manage.py runserver 8010
 
 ## Технології
 
-- Python 3.12+ (локально 3.13, на VPS 3.12), Django 6.1
+- Python 3.12+ (локально 3.14, на VPS 3.12), Django 6.1
 - PostgreSQL 16 (Docker локально / пакет Ubuntu на VPS)
 - Gunicorn + Nginx + systemd на VPS
 - django-modeltranslation (переклад моделей)

@@ -18,6 +18,10 @@ museum_page/
 .idea/
 .DS_Store
 
+# Кэш pip и runtime-файлы в /opt/museum (домашняя директория сервисного пользователя на VPS)
+.cache/
+.gunicorn/
+
 # Сборка киоска (генерируется командой build_kiosk)
 dist/
 

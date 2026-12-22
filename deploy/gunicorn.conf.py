@@ -8,3 +8,4 @@ keepalive = 5
 accesslog = '-'
 errorlog = '-'
 loglevel = 'info'
+control_socket_disable = True

@@ -22,7 +22,7 @@ Django работает за Gunicorn под systemd.
 ```bash
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    nginx postgresql postgresql-contrib python3-venv python3-pip rsync
+    nginx postgresql postgresql-contrib python3-venv python3-pip rsync git ufw
 ```
 
 Django 6.1.1 требует Python ≥ 3.12. На Ubuntu 24.04 используется системный
@@ -36,6 +36,8 @@ useradd --system --user-group --home-dir /opt/museum \
 install -d -o museum -g museum -m 0755 /opt/museum
 install -d -o root -g museum -m 0750 /etc/museum
 install -d -o root -g root -m 0755 /var/www/letsencrypt
+runuser -u museum -- env HOME=/opt/museum git clone -b dev \
+    https://github.com/SmykSergey/museum.git /opt/museum
 ```
 
 ## 3. Окружение и PostgreSQL
@@ -43,7 +45,7 @@ install -d -o root -g root -m 0755 /var/www/letsencrypt
 Скопируйте шаблон и заполните значения:
 
 ```bash
-cp deploy/museum.env.example /etc/museum/museum.env
+cp /opt/museum/deploy/museum.env.example /etc/museum/museum.env
 chown root:museum /etc/museum/museum.env
 chmod 0640 /etc/museum/museum.env
 ```
@@ -68,18 +70,15 @@ runuser -u postgres -- createdb -O museum museum
 (`185.168.131.218,127.0.0.1,localhost`), а в
 `CSRF_TRUSTED_ORIGINS` — `https://185.168.131.218`.
 
-## 4. Код и виртуальное окружение
+## 4. Виртуальное окружение
+
+Код уже склонирован в разделе 2.
 
 ```bash
-runuser -u museum -- git clone -b dev \
-    https://github.com/SmykSergey/museum.git /opt/museum
 runuser -u museum -- python3 -m venv /opt/museum/venv
 runuser -u museum -- /opt/museum/venv/bin/pip install \
     -r /opt/museum/backend/requirements.txt
 ```
-
-Если `/opt/museum` уже содержит файлы, сначала проверьте, что это именно
-код проекта и рабочее дерево чистое.
 
 ## 5. TLS
 
@@ -90,8 +89,8 @@ install -d -o root -g root -m 0700 /etc/museum/tls
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
     -keyout /etc/museum/tls/museum.key \
     -out /etc/museum/tls/museum.crt \
-    -subj '/CN=185.168.131.218' \
-    -addext 'subjectAltName=IP:185.168.131.218'
+    -subj '/CN=<IP>' \
+    -addext 'subjectAltName=IP:<IP>'
 chmod 0600 /etc/museum/tls/museum.key
 ```
 
@@ -110,7 +109,7 @@ sed \
     -e 's|__SERVER_NAME__|museum.example.com|g' \
     -e 's|__TLS_CERT__|/etc/letsencrypt/live/museum.example.com/fullchain.pem|g' \
     -e 's|__TLS_KEY__|/etc/letsencrypt/live/museum.example.com/privkey.pem|g' \
-    deploy/nginx/museum.conf.example > /etc/nginx/sites-available/museum
+    /opt/museum/deploy/nginx/museum.conf.example > /etc/nginx/sites-available/museum
 ln -sf /etc/nginx/sites-available/museum /etc/nginx/sites-enabled/museum
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
@@ -126,8 +125,10 @@ systemctl reload nginx
 ```bash
 cp /opt/museum/deploy/systemd/museum.service /etc/systemd/system/museum.service
 systemctl daemon-reload
-systemctl enable --now museum
+systemctl enable museum
 ```
+
+Сервис запустится после миграций и `collectstatic` в разделе 8.
 
 Логи:
 
@@ -221,3 +222,39 @@ ufw allow 80/tcp
 ufw allow 443/tcp
 ufw enable
 ```
+
+## 13. Перенос данных с локальной машины
+
+На локальной машине снимите дамп (нужен запущенный Docker-контейнер
+`museum-postgres`):
+
+```bash
+./scripts/db_dump.sh
+scp -P <порт> backups/museum-*.sql.gz root@<host>:/root/
+```
+
+На VPS восстановите дамп в пустую базу (объекты создаются от имени
+`museum`):
+
+```bash
+set -a
+. /etc/museum/museum.env
+set +a
+LATEST="$(ls -1t /root/museum-*.sql.gz | head -n1)"
+gunzip -c "$LATEST" | \
+    PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" \
+    -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1
+```
+
+Media переносится отдельно:
+
+```bash
+ssh -p <порт> root@<host> \
+    'install -d -o museum -g museum -m 0755 /opt/museum/backend/media'
+rsync -rltpz --partial -e 'ssh -p <порт>' \
+    backend/media/ root@<host>:/opt/museum/backend/media/
+ssh -p <порт> root@<host> \
+    'chown -R museum:museum /opt/museum/backend/media'
+```
+
+После восстановления выполните `migrate` и `collectstatic` (раздел 8).
