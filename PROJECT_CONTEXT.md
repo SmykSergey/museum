@@ -10,7 +10,7 @@
 **Проверка на момент исследования**
 
 - `python manage.py check` — ошибок нет.
-- `python manage.py test` — 241 тест, все успешно.
+- `python manage.py test` — 244 теста, все успешно.
 - Все публичные HTML-маршруты, API и `/api/v1/bundle/` на локальной базе вернули HTTP 200.
 - В локальной PostgreSQL — 28 таблиц, из них 18 доменных.
 - Рабочее дерево содержит незакоммиченные изменения (31 изменённый и 9 других неотслеживаемых файлов, не считая создаваемого `PROJECT_CONTEXT.md`); они описаны как часть текущего состояния кода.
@@ -150,12 +150,12 @@
 
 ### 3.5. Тестирование
 
-`python manage.py test` запускает 241 тест. Распределение по приложениям:
+`python manage.py test` запускает 244 теста. Распределение по приложениям:
 
 | Приложение | Тестов |
 |---|---:|
 | api | 23 |
-| core | 18 |
+| core | 21 |
 | events | 14 |
 | exhibits | 13 |
 | heroes | 60 |
@@ -165,19 +165,19 @@
 | news | 21 |
 | pages | 26 |
 | procurement | 11 |
-| **Итого** | **241** |
+| **Итого** | **244** |
 
-Тесты покрывают модели, публикацию, поиск и фильтрацию, превью черновиков, API, сборку киоска и миниатюры. Тестовый набор требует доступную тестовую БД PostgreSQL.
+Тесты покрывают модели, публикацию, поиск и фильтрацию, превью черновиков, API, сборку киоска, миниатюры и выбор dev/prod-настроек. Тестовый набор требует доступную тестовую БД PostgreSQL.
 
 ### 3.6. Инструменты сборки и развёртывания
 
 - Зависимости: `pip install -r backend/requirements.txt`.
-- Сборка статики: стандартный `manage.py collectstatic`; автоматического сценария нет.
+- Сборка статики: `manage.py collectstatic`; для VPS автоматизирована в `deploy/deploy.sh`.
 - Офлайн-бандл киоска: management-команда `build_kiosk`.
 - Локальный запуск: `scripts/start_dev.sh`.
 - Резервное копирование: `scripts/db_dump.sh`.
 - Синхронизация киоска: `scripts/kiosk_sync.py` (только стандартная библиотека Python).
-- Docker используется для локальной PostgreSQL; `Dockerfile`, `docker-compose.yml`, конфигурации Nginx и Gunicorn в репозитории отсутствуют.
+- Docker используется для локальной PostgreSQL. Для VPS добавлена native-конфигурация: Gunicorn, Nginx, systemd и deploy-скрипт в `deploy/`.
 
 ---
 
@@ -1016,7 +1016,7 @@ NewsItem 1 ──< NewsPhoto      (CASCADE)
 
 ### 12.1. Локальный запуск
 
-Требования: Python 3.14, Docker, PostgreSQL 16 (контейнер), `git`. Сценарий из README:
+Требования: Python 3.12+ (локально 3.13), Docker, PostgreSQL 16 (контейнер), `git`. Сценарий из README:
 
 ```bash
 docker run -d --name museum-postgres \
@@ -1064,7 +1064,7 @@ python manage.py runserver 8010
 | `KIOSK_DESIGN_DIR` | `base.py` | Папка макета для сборки киоска. |
 | `KIOSK_BUNDLE_PATH` | `base.py` | Путь к готовому `kiosk.zip` для `/api/v1/bundle/`. |
 
-Переменная `DEBUG` присутствует в `.env.example`, но `base.py`/`dev.py`/`prod.py` не читают её: режим определяется `DJANGO_ENV` (в dev — `True`, в prod — `False`).
+`DJANGO_ENV` читается после загрузки `.env`; неизвестное значение приводит к ошибке запуска, а не к dev. Переменная `DEBUG` в настройках не используется: режим определяется `DJANGO_ENV` (в dev — `True`, в prod — `False`).
 
 ### 12.3. Настройки Django
 
@@ -1091,7 +1091,7 @@ python manage.py make_thumbs
 - `MEDIA_ROOT = backend/media/`, `MEDIA_URL = /media/`.
 - В `DEBUG` Django отдаёт media; статику — `django.contrib.staticfiles`.
 - В продакшене нужно выполнить `collectstatic` и настроить Nginx (или другой сервер) для `/static/` и `/media/`.
-- В репозитории нет настроек Nginx, Dockerfile, docker-compose, whitenoise, Gunicorn/uWSGI. `prod.py` и `wsgi.py`/`asgi.py` — только заготовки для внешнего запуска.
+- Native-конфигурация для VPS: `deploy/nginx/museum.conf.example`, `deploy/systemd/museum.service`, `deploy/gunicorn.conf.py`, `deploy/museum.env.example`, `deploy/deploy.sh`; инструкция — `deploy/README.md`.
 
 ### 12.6. Сборка киоска
 
@@ -1164,7 +1164,7 @@ python manage.py test apps.heroes
 python manage.py test apps.api
 ```
 
-На момент проверки: `check` — 0 ошибок; `test` — 241 тест, OK. Тестовый набор использует PostgreSQL; если контейнер БД не запущен, тесты не стартуют.
+На момент проверки: `check` — 0 ошибок; `test` — 244 теста, OK. Тестовый набор использует PostgreSQL; если контейнер БД не запущен, тесты не стартуют.
 
 ---
 

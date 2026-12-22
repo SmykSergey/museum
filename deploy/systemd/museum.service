@@ -1,0 +1,23 @@
+[Unit]
+Description=Museum website (Django + Gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=museum
+Group=museum
+WorkingDirectory=/opt/museum/backend
+EnvironmentFile=/etc/museum/museum.env
+ExecStart=/opt/museum/venv/bin/gunicorn --config /opt/museum/deploy/gunicorn.conf.py config.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

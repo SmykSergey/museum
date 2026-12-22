@@ -4,7 +4,7 @@
 українська та англійська мови.
 
 **Стан:** у розробці. Працюють усі основні розділи сайту, API для кіоска
-та збирання офлайн-бандла для сенсорного столу. 241 тест проходить.
+та збирання офлайн-бандла для сенсорного столу. 244 тести проходять.
 
 > **Повна документація — у файлі [`ДОКУМЕНТАЦІЯ.md`](ДОКУМЕНТАЦІЯ.md).**
 > Там описано, як створити проєкт з нуля, структура, налаштування,
@@ -40,10 +40,24 @@ python manage.py runserver 8010
 
 Сайт: http://127.0.0.1:8010/ · Адмінка: http://127.0.0.1:8010/admin/
 
+## Розгортання на VPS
+
+Підготовлено native-конфігурацію для Ubuntu 24.04:
+
+- Nginx віддає статику та media і проксує запити до Gunicorn;
+- Gunicorn працює під systemd-сервісом `museum`;
+- PostgreSQL 16 встановлюється пакетом;
+- змінні оточення лежать у `/etc/museum/museum.env`;
+- оновлення — `sudo /opt/museum/deploy/deploy.sh`.
+
+Покрокова інструкція, TLS, healthcheck, backup і rollback:
+[`deploy/README.md`](deploy/README.md).
+
 ## Технології
 
-- Python 3.14, Django 6.1
-- PostgreSQL 16 (Docker)
+- Python 3.12+ (локально 3.13, на VPS 3.12), Django 6.1
+- PostgreSQL 16 (Docker локально / пакет Ubuntu на VPS)
+- Gunicorn + Nginx + systemd на VPS
 - django-modeltranslation (переклад моделей)
 - django-ckeditor-5 (текст із форматуванням)
 - Pillow (мініатюри), python-dotenv (конфігурація)
