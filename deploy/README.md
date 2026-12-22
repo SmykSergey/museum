@@ -211,6 +211,9 @@ systemctl restart museum
 При откате схемы БД восстановите дамп. `git reset --hard` на сервере не
 используйте.
 
+После отката репозиторий будет в detached HEAD. Для возврата к обновлениям
+выполните `git checkout dev` и `git pull --ff-only origin dev`.
+
 ## 12. Firewall
 
 Внешний SSH-порт VPS может быть нестандартным, но внутри машины sshd

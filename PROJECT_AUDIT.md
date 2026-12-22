@@ -41,7 +41,7 @@
 | Высокий | C-13 | Заявленная двуязычность фактически не реализована |
 | Высокий | C-02 | Пагинация теряет query-параметры; при >24 результатах поиск по библиотеке потеряет фильтр на второй странице |
 | Высокий | C-05 | `/api/v1/sync/` включает файлы фотографий неопубликованных героев |
-| Высокий | A-01 | Нет поставляемой конфигурации Gunicorn/Nginx/Docker/CI/CD (частично исправлено 2026-12-22, T2.1) |
+| Высокий | A-01 | Нет поставляемой конфигурации Gunicorn/Nginx/Docker/CI/CD (исправлено для native-схемы 2026-12-22, T2.1) |
 
 ### 1.3. Оценка готовности
 
@@ -637,7 +637,7 @@
 - **Рекомендация:** описать целевую топологию (Nginx + Gunicorn + PostgreSQL + media/storage + TLS), добавить Docker/compose или Ansible/пакет deployment, healthcheck, миграции/collectstatic как шаги, отдельные окружения и документацию.
 - **Приоритет:** высокий
 - **Сложность:** высокая
-- **Статус на 2026-12-22:** частично исправлено (T2.1). Выбрана native-схема: Nginx + Gunicorn + PostgreSQL + systemd. Добавлены `deploy/nginx/museum.conf.example`, `deploy/systemd/museum.service`, `deploy/gunicorn.conf.py`, `deploy/museum.env.example`, `deploy/deploy.sh`, `gunicorn` в `requirements.txt`; описаны healthcheck, backup и rollback. Второй контур (Docker/compose) не добавлялся. Остаются CI/CD, автоматические backup/restore и мониторинг (T2.5, T2.6, T2.12).
+- **Статус на 2026-12-22:** исправлено для native-схемы (T2.1). Выбрана native-схема: Nginx + Gunicorn + PostgreSQL + systemd. Добавлены `deploy/nginx/museum.conf.example`, `deploy/systemd/museum.service`, `deploy/gunicorn.conf.py`, `deploy/museum.env.example`, `deploy/deploy.sh`, `gunicorn` в `requirements.txt`; описаны healthcheck, backup и rollback. Тестовый VPS развёрнут; `deploy.sh` проверен обновлением. Второй контур (Docker/compose) не добавлялся. Остаются CI/CD, автоматические backup/restore и мониторинг (T2.5, T2.6, T2.12).
 
 ### A-02. i18n построен на cookie и общих URL; нет URL-архитектуры и рабочего процесса переводов
 

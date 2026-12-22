@@ -50,6 +50,9 @@ python manage.py runserver 8010
 - змінні оточення лежать у `/etc/museum/museum.env`;
 - оновлення — `sudo /opt/museum/deploy/deploy.sh`.
 
+Тестовий стенд розгорнуто на VPS `185.168.131.218` (self-signed TLS). Для
+публічного запуску потрібні домен, DNS і Let's Encrypt.
+
 Покрокова інструкція, TLS, healthcheck, backup і rollback:
 [`deploy/README.md`](deploy/README.md).
 

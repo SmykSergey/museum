@@ -18,7 +18,7 @@
 - `python manage.py test` — 244 теста, все успешно.
 - Все публичные HTML-маршруты, API и `/api/v1/bundle/` на локальной базе вернули HTTP 200.
 - В локальной PostgreSQL — 28 таблиц, из них 18 доменных.
-- Рабочее дерево содержит незакоммиченные изменения (31 изменённый и 9 других неотслеживаемых файлов, не считая создаваемого `PROJECT_CONTEXT.md`); они описаны как часть текущего состояния кода.
+- На момент исходного исследования рабочее дерево содержало незакоммиченные изменения; к 22.12.2026 они зафиксированы в ветке `dev`.
 
 ---
 
@@ -1149,7 +1149,7 @@ python scripts/kiosk_sync.py --force
 - native-конфигурация: Nginx 1.24, PostgreSQL 16, systemd-сервис `museum`, `deploy/systemd/museum.service`;
 - `deploy/nginx/museum.conf.example`, `deploy/museum.env.example`, `deploy/deploy.sh`;
 - автоматический `git pull --ff-only`, `pip install`, `migrate`, `collectstatic`, restart и healthcheck в `deploy/deploy.sh`;
-- тестовый VPS: работает по IP `185.168.131.218` с self-signed TLS; `check --deploy` — без предупреждений; полный набор 244 тестов проходит на Python 3.12.3.
+- тестовый VPS: работает по IP `185.168.131.218` с self-signed TLS; БД восстановлена (803 новости, 500 героев, 4 события), media перенесены (15 204 файла, ~1.6 ГБ); UFW active (22/80/443); `check --deploy` — без предупреждений; полный набор 244 тестов проходит на Python 3.12.3; `deploy/deploy.sh` проверен обновлением.
 
 Не реализовано/не подтверждено:
 
@@ -1158,7 +1158,8 @@ python scripts/kiosk_sync.py --force
 - CI/CD;
 - автоматическое расписание backup/restore и бэкап media;
 - мониторинг и алерты;
-- hardening SSH: сейчас `PermitRootLogin yes` и `PasswordAuthentication yes`; для production нужен отдельный deploy-пользователь и key-only вход.
+- hardening SSH: сейчас `PermitRootLogin yes` и `PasswordAuthentication yes`; для production нужен отдельный deploy-пользователь и key-only вход;
+- готовый `dist/kiosk.zip` на тестовом VPS, поэтому `/api/v1/bundle/` возвращает 404.
 
 Native-конфигурация теперь поставляется из репозитория; Docker-контур остаётся необязательной альтернативой. Тестовый стенд по IP является staging-проверкой, а не публичным production-запуском.
 
