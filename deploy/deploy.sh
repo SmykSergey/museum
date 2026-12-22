@@ -32,12 +32,20 @@ runuser -u museum -- bash -c "
     '$APP_DIR/venv/bin/python' manage.py migrate --noinput
     '$APP_DIR/venv/bin/python' manage.py collectstatic --noinput
 "
-systemctl restart museum
 
 SITE_HOST="$(grep -E '^ALLOWED_HOSTS=' "$ENV_FILE" | cut -d= -f2- | cut -d, -f1)"
 if [ -z "$SITE_HOST" ]; then
     echo "ALLOWED_HOSTS не задан в $ENV_FILE" >&2
     exit 1
 fi
-curl -fsSk -H "Host: $SITE_HOST" https://127.0.0.1/api/v1/ping/ >/dev/null
-echo "Deploy OK: $SITE_HOST"
+
+systemctl restart museum
+for _ in $(seq 1 20); do
+    if curl -fsSk --max-time 5 -H "Host: $SITE_HOST" https://127.0.0.1/api/v1/ping/ >/dev/null 2>&1; then
+        echo "Deploy OK: $SITE_HOST"
+        exit 0
+    fi
+    sleep 1
+done
+echo "Healthcheck failed for $SITE_HOST" >&2
+exit 1
