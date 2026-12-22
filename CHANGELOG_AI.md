@@ -1,5 +1,78 @@
 # CHANGELOG_AI.md — история изменений проекта
 
+## 2026-12-22 — T1.1 + T2.1: native VPS deployment (Nginx + Gunicorn + PostgreSQL)
+
+**Задача (ID `T1.1`, `T2.1`, deploy):** исправить выбор production-окружения,
+подготовить воспроизводимую native-конфигурацию VPS и развернуть тестовый стенд
+музейного сайта.
+
+**Выполнено:**
+
+- **T1.1.** `config/settings/__init__.py` импортирует `base` (который загружает
+  `.env`) до чтения `DJANGO_ENV`; неизвестное значение вызывает
+  `ImproperlyConfigured`. Неиспользуемая `DEBUG` удалена из `.env.example`.
+- Добавлены тесты `apps.core.test_settings` (3): prod из `.env`, ошибка для
+  неизвестного окружения, dev по умолчанию.
+- **T2.1.** Добавлены Gunicorn 27.0.1 в `requirements.txt`,
+  `deploy/gunicorn.conf.py`, `deploy/systemd/museum.service`,
+  `deploy/nginx/museum.conf.example`, `deploy/museum.env.example`,
+  `deploy/deploy.sh` и инструкция `deploy/README.md`.
+- `deploy.sh` делает `git pull --ff-only`, `pip install`, `migrate`,
+  `collectstatic`, `systemctl restart museum` и повторяет healthcheck
+  `/api/v1/ping/` до готовности Gunicorn; отказывается работать при грязном
+  дереве или ветке не `dev`.
+- В `.gitignore` добавлены runtime-каталоги `.cache/` и `.gunicorn/`;
+  control socket Gunicorn отключён.
+- Тестовый VPS (Ubuntu 24.04, Python 3.12.3, PostgreSQL 16, Nginx 1.24,
+  Gunicorn 27.0.1, systemd) развёрнут по IP `185.168.131.218` с self-signed
+  TLS; UFW active (22/80/443).
+- На VPS восстановлена база: 803 новости, 500 героев, 4 события, 37 миграций.
+  Media перенесены: 15 204 файла, ~1.59 ГБ; проверены `rsync` dry-run и HTTP.
+- `deploy.sh` проверен обновлением на VPS; откат кода на предыдущий коммит
+  проверен и возврат на `dev` выполнен.
+- Проверена резервная копия БД на VPS: `pg_dump` и `pg_restore --list`.
+
+**Изменённые файлы:**
+
+- `backend/config/settings/__init__.py`, `.env.example`, `requirements.txt`
+- `backend/apps/core/test_settings.py` (новый)
+- `deploy/README.md`, `deploy/deploy.sh`, `deploy/gunicorn.conf.py`,
+  `deploy/nginx/museum.conf.example`, `deploy/systemd/museum.service`,
+  `deploy/museum.env.example`
+- `.gitignore`, `README.md`, `ДОКУМЕНТАЦІЯ.md`, `PROJECT_CONTEXT.md`,
+  `PROJECT_AUDIT.md`, `IMPROVEMENT_PLAN.md`, `NEXT_STEP.md`
+
+**Тестирование:**
+
+- `python manage.py check` — OK.
+- `python manage.py makemigrations --check --dry-run` — `No changes detected`.
+- `python manage.py test` — **244 теста**, OK (локально Python 3.14.11 и на VPS
+  Python 3.12.3).
+- `DJANGO_ENV=prod … manage.py check --deploy` — без предупреждений.
+- `gunicorn --check-config` — OK.
+- Smoke на VPS: `/`, `/news/`, `/events/`, `/geroi/`, `/library/`,
+  `/admin/login/`, `/static/css/style.css` — 200; `/api/v1/ping/` — 200 JSON;
+  HTTP → HTTPS — 301; media (JPEG/PDF) — 200; secure CSRF cookie и HSTS
+  присутствуют.
+- `deploy.sh` — обновление и healthcheck прошли; откат и возврат на `dev`
+  проверены.
+
+**Git:** ветка `dev`. Коммиты `aa418f7` (T1.1 + native config),
+`5465daf` (runtime ignores/control socket), `49d5c32` (healthcheck retry),
+`2f6c522` (финальные документы). Push в `origin/dev` выполнен:
+`138bde2..2f6c522`.
+
+**Оставшиеся проблемы:**
+
+- TLS self-signed; для публичного запуска нужны домен, DNS и Let's Encrypt.
+- Включены `PermitRootLogin yes` и `PasswordAuthentication yes`; нужен
+  отдельный deploy-пользователь и key-only вход.
+- Нет CI/CD, автоматических backup/restore и мониторинга/алертов.
+- `/api/v1/bundle/` на тестовом VPS возвращает 404: `dist/kiosk.zip` не собран.
+- Изменения Nginx/systemd-конфигов из репозитория применяются вручную.
+
+---
+
 ## 2026-12-22 — Страница «Події»: все события на одной странице
 
 **Задача (ID `EVENTS-LIST-ALL`):** убрать кнопку «Архів» на `/events/` и
