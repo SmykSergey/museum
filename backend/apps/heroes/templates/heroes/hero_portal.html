@@ -23,13 +23,6 @@
         <a href="{{ period.url }}" class="memorial-card">
           <span class="memorial-card-years">{{ period.years }}</span>
           <span class="memorial-card-sub">{{ period.subtitle }}</span>
-          <span class="memorial-card-count">
-            {% if period.count %}
-              {{ period.count }} {{ period.count|plural_uk:'герой,герої,героїв' }}
-            {% else %}
-              {% trans 'Записи ще не додані' %}
-            {% endif %}
-          </span>
         </a>
       {% endfor %}
     </nav>

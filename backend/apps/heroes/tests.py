@@ -458,6 +458,15 @@ class HeroPortalTests(TestCase):
         self.assertEqual(counts['2014'], 1)
         self.assertEqual(counts['2022'], 1)
 
+    def test_portal_does_not_show_hero_counts(self):
+        Hero.objects.filter(period='2014').delete()
+
+        response = self.client.get(reverse('heroes:periods'))
+
+        self.assertNotContains(response, 'memorial-card-count')
+        self.assertNotContains(response, '1 герой')
+        self.assertNotContains(response, 'Записи ще не додані')
+
     def test_portal_does_not_list_heroes(self):
         response = self.client.get(reverse('heroes:periods'))
 
