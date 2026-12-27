@@ -164,9 +164,15 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'museum@example.com')
 
 
 # ===== Киоск =====
-# Папка с готовыми страницами киоска (portal.html, start_2022.html, style.css).
-# Сборка `build_kiosk` берёт оттуда каркас и подменяет данные на наши.
-KIOSK_DESIGN_DIR = os.getenv('KIOSK_DESIGN_DIR', str(BASE_DIR.parent / 'museum_page'))
+# Каркас стола (заставка, портал, стили) лежит в репозитории: apps/kiosk/design.
+KIOSK_DESIGN_DIR = os.getenv('KIOSK_DESIGN_DIR', str(BASE_DIR / 'apps' / 'kiosk' / 'design'))
+
+# Раздел 2014–2021 (папка old, ~111 МБ). На столе он уже есть, поэтому по
+# умолчанию в сборку не входит. Путь нужен, только если собираете полную копию.
+KIOSK_LEGACY_DIR = os.getenv('KIOSK_LEGACY_DIR', '')
+
+# Готовая сборка: её файлы стол скачивает через /api/v1/kiosk/.
+KIOSK_BUILD_DIR = os.getenv('KIOSK_BUILD_DIR', str(BASE_DIR.parent / 'dist' / 'kiosk'))
 
 # Готовый архив киоска: его скачивает стол при синхронизации (/api/v1/bundle/).
 # Создаётся командой `python manage.py build_kiosk --zip`.

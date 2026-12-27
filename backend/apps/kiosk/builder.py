@@ -1,5 +1,8 @@
 """Сборка офлайн-бандла для киоска из базы сайта.
 
+Сборка идёт во временной папке и заменяет готовую целиком: если что-то
+сломалось, на сайте остаётся предыдущая рабочая версия.
+
 Киоск — это сенсорный стол в музее, интернет там может пропадать, поэтому
 он работает с локальной копией. Команда `build_kiosk` собирает папку,
 которую достаточно целиком скопировать на стол:
@@ -14,20 +17,36 @@
     ├── maps/*.svg              карты районов
     ├── style.css
     ├── soldiers_data.js        данные для поиска и фильтра по району
-    ├── data.json               полный набор данных (для синхронизации)
-    └── sync.json               версия и манифест файлов
+    ├── data.json               полный набор данных
+    ├── manifest.json           версия сборки и sha256 каждого файла (для стола)
+    └── sync.json               версия данных и время сборки
 """
 
+import fcntl
+import hashlib
 import json
+import os
+import re
 import shutil
-from datetime import datetime
 from pathlib import Path
 
 from django.conf import settings
 from django.utils import timezone
 
-from apps.heroes.constants import DISTRICT_MAPS, district_map_slug
+from apps.heroes.constants import BRANCH_ORDER, district_map_slug
 from apps.heroes.models import Hero
+
+# каркас стола (заставка, портал, стили) — хранится в репозитории
+BUNDLED_DESIGN_DIR = Path(__file__).resolve().parent / 'design'
+REQUIRED_PAGES = ('index.html', 'portal.html', 'start_2022.html', 'style.css')
+
+# сторона уменьшенного фото для карточек списков, px
+CARD_SIZE = 480
+
+# эти файлы не входят в манифест: первый описывает остальные,
+# второй меняется при каждой сборке, раздел old лежит на самом столе
+MANIFEST_EXCLUDE = {'manifest.json', 'sync.json'}
+LEGACY_DIR = 'old'
 
 # имя файла-списка для каждого рода войск (как в исходном макете киоска)
 BRANCH_CODES = {
@@ -95,6 +114,7 @@ DETAIL_TEMPLATE = """<!DOCTYPE html>
         function scrollText(distance) {{ document.getElementById('bioScroll').scrollBy({{ top: distance, behavior: 'smooth' }}); }}
         function scrollGallery(distance) {{ document.getElementById('galleryBox').scrollBy({{ left: distance, behavior: 'smooth' }}); }}
     </script>
+    <script src="../../kiosk.js"></script>
 </body>
 </html>
 """
@@ -120,9 +140,28 @@ PREVIEW_TEMPLATE = """<!DOCTYPE html>
     <script>
         function scrollGrid(distance) {{ document.getElementById('heroGrid').scrollBy({{ top: distance, behavior: 'smooth' }}); }}
     </script>
+    <script src="kiosk.js"></script>
 </body>
 </html>
 """
+
+
+class KioskBuildError(Exception):
+    """Сборка не прошла проверку; предыдущая версия не тронута."""
+
+
+def file_digest(path):
+    with Path(path).open('rb') as fh:
+        return hashlib.file_digest(fh, 'sha256').hexdigest()
+
+
+def bundle_version(files):
+    """Версия сборки — хэш списка файлов. Стол пересчитывает её у себя."""
+    lines = ''.join(
+        '%s %s %s\n' % (item['sha256'], item['size'], item['path'])
+        for item in sorted(files, key=lambda item: item['path'])
+    )
+    return hashlib.sha256(lines.encode('utf-8')).hexdigest()[:32]
 
 
 def branch_code(branch_name):
@@ -145,126 +184,288 @@ def html_escape(value):
     )
 
 
-def photo_url_for_detail(photo):
-    """Путь к фото из папки 2022/detail/ → '../../media/...'."""
-    return '../../' + photo
-
-
 class KioskBuilder:
     """Собирает папку киоска из данных сайта."""
 
     def __init__(self, out_dir, photos='optimized', max_size=1400, quality=82,
                  with_legacy=True, verbose=None):
-        self.out = Path(out_dir)
+        self.target = Path(out_dir)
+        # пока идёт сборка, пишем сюда; готовую папку подменяем в самом конце
+        self.out = self.target.parent / ('.%s.building' % self.target.name)
+        self.cache = self.target.parent / ('.%s.photo-cache' % self.target.name)
         self.photos_mode = photos
         self.max_size = max_size
         self.quality = quality
         self.with_legacy = with_legacy
         self.verbose = verbose or (lambda msg: None)
         self.stats = {'photos': 0, 'skipped': 0, 'heroes': 0, 'files': 0}
+        self._cache_used = set()
+        self._photo_paths = {}
 
     # ---------- публичная точка входа ----------
 
-    def build(self):
-        heroes = list(
+    def heroes(self):
+        """Герои 2022+. Раздел 2014–2021 на столе пока живёт в старом виде."""
+        return list(
             Hero.objects
-            .filter(is_published=True)
+            .filter(is_published=True, period=Hero.Period.INVASION)
             .select_related('branch')
             .prefetch_related('photos')
             .order_by('sort_key', 'full_name')
         )
 
-        self.out.mkdir(parents=True, exist_ok=True)
-        self._copy_ui()
-        self._copy_maps()
-        self._write_heroes(heroes)
-        self._write_indexes(heroes)
-        self._write_data(heroes)
-        self.stats['broken_links'] = self.check_links()
+    def is_current(self):
+        """True, если с последней сборки ничего не поменялось."""
+        try:
+            sync = json.loads((self.target / 'sync.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return False
+        return (
+            (self.target / 'manifest.json').exists()
+            and sync.get('inputs') == self.inputs_hash(self.heroes())
+        )
+
+    def build(self):
+        self.target.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.target.parent / ('.%s.lock' % self.target.name)
+        with lock_path.open('w') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise KioskBuildError('Другая сборка киоска уже идёт.') from None
+            return self._build()
+
+    def _build(self):
+        heroes = self.heroes()
+        inputs = self.inputs_hash(heroes)
+
+        shutil.rmtree(self.out, ignore_errors=True)
+        self.out.mkdir(parents=True)
+        try:
+            self._copy_ui(heroes)
+            self._copy_maps()
+            self._write_heroes(heroes)
+            self._write_indexes(heroes)
+            self._write_data(heroes)
+
+            self.stats['broken_links'] = self.check_links()
+            if self.stats['broken_links']:
+                raise KioskBuildError(
+                    'Битые ссылки в сборке (%s):\n  %s' % (
+                        self.stats['broken_links'],
+                        '\n  '.join(self.stats['missing_links'][:10]),
+                    )
+                )
+            self._write_manifest(inputs)
+            self._publish()
+        finally:
+            shutil.rmtree(self.out, ignore_errors=True)
+
+        self._prune_cache()
         return self.stats
+
+    def _publish(self):
+        """Подменяет готовую папку новой сборкой."""
+        previous = self.target.parent / ('.%s.previous' % self.target.name)
+        shutil.rmtree(previous, ignore_errors=True)
+        if self.target.exists():
+            self.target.rename(previous)
+        try:
+            self.out.rename(self.target)
+        except OSError:
+            if previous.exists():
+                previous.rename(self.target)
+            raise
+        shutil.rmtree(previous, ignore_errors=True)
+
+    def inputs_hash(self, heroes):
+        """Хэш всего, от чего зависит результат: данные, фото, каркас, код."""
+        digest = hashlib.sha256()
+
+        def add(*values):
+            digest.update(json.dumps(values, ensure_ascii=False).encode('utf-8'))
+
+        add(self.photos_mode, self.max_size, self.quality, self._legacy_source() is not None)
+        for hero in heroes:
+            branch = hero.branch
+            add(hero.slug, hero.full_name, hero.rank_dates, hero.birth_raion, hero.biography,
+                [branch.name, branch.order] if branch else None)
+            for photo in hero.photos.all():
+                add(photo.pk, self._photo_key(self._source(photo)))
+
+        design = Path(settings.KIOSK_DESIGN_DIR)
+        static = Path(settings.BASE_DIR) / 'static'
+        paths = [Path(__file__), static / 'ph' / 'no-photo.jpg']
+        for root in {design, BUNDLED_DESIGN_DIR, static / 'maps'}:
+            paths += [path for path in root.rglob('*') if path.is_file()]
+        for path in sorted(paths):
+            if path.exists():
+                add(path.name, file_digest(path))
+        return digest.hexdigest()
 
     # ---------- статика ----------
 
-    def _copy_ui(self):
-        """Копирует готовые страницы киоска и стили, если они есть рядом."""
+    def _legacy_source(self):
+        """Папка раздела 2014–2021, если её нужно положить в сборку."""
+        value = getattr(settings, 'KIOSK_LEGACY_DIR', '')
+        if not self.with_legacy or not value:
+            return None
+        return Path(value)
+
+    def _copy_ui(self, heroes):
+        """Копирует каркас: заставку, портал, страницу выбора и стили."""
         source = Path(settings.KIOSK_DESIGN_DIR)
-        if not source.exists():
-            self.verbose('  ! папка макета киоска не найдена: %s' % source)
-            return
+        missing = [name for name in REQUIRED_PAGES if not (source / name).is_file()]
+        if missing:
+            raise KioskBuildError(
+                'В папке каркаса %s нет файлов: %s' % (source, ', '.join(missing)))
 
-        for name in ('index.html', 'portal.html', 'start_2022.html', 'style.css', 'style2.css'):
-            src = source / name
-            if src.exists():
-                shutil.copy2(src, self.out / name)
+        for name in REQUIRED_PAGES:
+            shutil.copy2(source / name, self.out / name)
+        for name in ('intro', '2022'):
+            if (source / name).is_dir():
+                shutil.copytree(source / name, self.out / name, dirs_exist_ok=True)
+        shutil.copy2(BUNDLED_DESIGN_DIR / 'kiosk.js', self.out / 'kiosk.js')
 
-        old_dir = source / 'old'
-        if old_dir.exists() and self.with_legacy:
-            # раздел 2014–2021 живёт пока в старом виде; --no-legacy убирает эти 111 МБ
-            shutil.copytree(old_dir, self.out / 'old', dirs_exist_ok=True)
+        self._write_branch_buttons(heroes)
+
+        legacy = self._legacy_source()
+        if legacy is not None:
+            if not (legacy / 'start.html').is_file():
+                raise KioskBuildError('Нет раздела 2014–2021: %s' % legacy)
+            shutil.copytree(legacy, self.out / LEGACY_DIR)
+
+    def _write_branch_buttons(self, heroes):
+        """Кнопки родов войск — по данным сайта, чтобы новый род не потерялся."""
+        page = self.out / 'start_2022.html'
+        names = self._branch_names(heroes)
+        links = ''.join(
+            '\n                <a href="preview_%s.html" class="branch-btn">%s</a>'
+            % (branch_code(name), html_escape(name)) for name in names
+        )
+        block = (
+            '<div class="military-branches" style="--branch-count: %d">%s\n            </div>'
+            % (max(len(names), 1), links)
+        )
+        html = re.sub(
+            r'<div class="military-branches"[^>]*>.*?</div>', lambda match: block,
+            page.read_text(encoding='utf-8'), count=1, flags=re.S,
+        )
+        page.write_text(html, encoding='utf-8')
+
+    @staticmethod
+    def _branch_name(hero):
+        return hero.branch.name if hero.branch else 'Інші'
+
+    def _branch_names(self, heroes):
+        orders = {
+            self._branch_name(hero): hero.branch.order if hero.branch else 32767
+            for hero in heroes
+        }
+
+        def key(name):
+            known = BRANCH_ORDER.index(name) if name in BRANCH_ORDER else len(BRANCH_ORDER)
+            return orders[name], known, name
+
+        return sorted(orders, key=key)
 
     def _copy_maps(self):
         """Карты районов + интерактивная карта области для start_2022.html."""
         maps_out = self.out / 'maps'
-        maps_out.mkdir(exist_ok=True)
+        shutil.copytree(Path(settings.BASE_DIR) / 'static' / 'maps', maps_out)
 
-        design_maps = Path(settings.KIOSK_DESIGN_DIR) / 'maps'
-        if design_maps.exists():
-            # в макете лежит интерактивная карта районов — копируем папку целиком
-            shutil.copytree(design_maps, maps_out, dirs_exist_ok=True)
-            return
+        # касания карты внутри iframe тоже должны отодвигать возврат на заставку
+        page = maps_out / 'odesa_raions_interactive2.html'
+        html = page.read_text(encoding='utf-8')
+        page.write_text(
+            html.replace('</body>', '<script src="../kiosk.js"></script>\n</body>'),
+            encoding='utf-8',
+        )
 
-        static_maps = Path(settings.BASE_DIR) / 'static' / 'maps'
-        for slug in DISTRICT_MAPS.values():
-            src = static_maps / ('%s.svg' % slug)
-            if src.exists():
-                shutil.copy2(src, maps_out / ('%s.svg' % slug))
+    # ---------- фото ----------
 
-    # ---------- данные ----------
+    @staticmethod
+    def _source(photo):
+        return Path(settings.MEDIA_ROOT) / photo.image.name
+
+    def _photo_key(self, source, size=None):
+        """Ключ кэша: тот же файл с теми же настройками не сжимаем повторно."""
+        try:
+            stat = source.stat()
+        except OSError:
+            return None
+        raw = '|'.join(map(str, (
+            source, stat.st_size, stat.st_mtime_ns, size or self.max_size, self.quality)))
+        return hashlib.sha256(raw.encode('utf-8')).hexdigest()
 
     def _photo_relative(self, photo):
         """Путь фото внутри бандла: 2022/<рід>/<slug>/<файл>."""
-        slug = photo.hero.slug
-        branch = photo.hero.branch.name if photo.hero.branch else 'Інші'
-        return '2022/%s/%s/%s' % (branch, slug, Path(photo.image.name).name)
+        hero = photo.hero
+        return '2022/%s/%s/%s' % (
+            self._branch_name(hero), hero.slug, Path(photo.image.name).name)
 
     def _existing_photo(self, photo):
         """Путь фото внутри бандла, если файл реально скопирован, иначе None."""
-        if photo is None:
-            return None
-        rel = self._photo_relative(photo)
-        return rel if (self.out / rel).exists() else None
+        return self._photo_paths.get(photo.pk) if photo else None
+
+    def _place_resized(self, source, target, size):
+        """Кладёт уменьшенную копию, по возможности готовую из кэша."""
+        cached = self.cache / (self._photo_key(source, size) + '.jpg')
+        self._cache_used.add(cached.name)
+        fresh = not cached.exists()
+        if fresh:
+            self.cache.mkdir(parents=True, exist_ok=True)
+            tmp = cached.with_suffix('.tmp')
+            self._resize(source, tmp, size)
+            tmp.replace(cached)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(cached, target)
+        except OSError:
+            shutil.copy2(cached, target)
+        return fresh
 
     def _copy_photo(self, photo):
-        target_rel = self._photo_relative(photo)
-        target = self.out / target_rel
-        if target.exists() and target.stat().st_size > 0:
-            self.stats['skipped'] += 1
-            return target_rel
-
-        source = Path(settings.MEDIA_ROOT) / photo.image.name
+        source = self._source(photo)
         if not source.exists() or source.stat().st_size == 0:
             # битый или пустой файл — пропускаем, но не роняем всю сборку
-            self.stats.setdefault('broken', 0)
-            self.stats['broken'] += 1
+            self.stats['broken'] = self.stats.get('broken', 0) + 1
             return None
 
+        target_rel = self._photo_relative(photo)
+        target = self.out / target_rel
         target.parent.mkdir(parents=True, exist_ok=True)
 
+        fresh = True
         if self.photos_mode == 'original':
             shutil.copy2(source, target)
         else:
             try:
-                self._resize(source, target)
+                fresh = self._place_resized(source, target, self.max_size)
             except Exception as error:  # noqa: BLE001 — файл может быть битым
-                self.stats.setdefault('broken', 0)
-                self.stats['broken'] += 1
+                self.stats['broken'] = self.stats.get('broken', 0) + 1
                 self.verbose('  ! не удалось обработать %s: %s' % (source.name, error))
                 shutil.copy2(source, target)
 
-        self.stats['photos'] += 1
+        self.stats['photos' if fresh else 'skipped'] += 1
+        self._photo_paths[photo.pk] = target_rel
         return target_rel
 
-    def _resize(self, source, target):
+    def _card_photo(self, hero):
+        """Маленькое фото для карточки списка: в ЗСУ их больше пятисот."""
+        photo = next((p for p in hero.photos.all() if p.pk in self._photo_paths), None)
+        if photo is None:
+            return '2022/no-photo.jpg'
+        rel = '2022/cards/%s.jpg' % hero.slug
+        if (self.out / rel).exists():
+            return rel
+        try:
+            self._place_resized(self._source(photo), self.out / rel, CARD_SIZE)
+        except Exception:  # noqa: BLE001 — о битом файле уже сообщили выше
+            return self._photo_paths[photo.pk]
+        return rel
+
+    def _resize(self, source, target, size):
         """Уменьшает фото под экран стола (1280×1024) и сжимает."""
         from PIL import Image, ImageFile, ImageOps
 
@@ -277,8 +478,17 @@ class KioskBuilder:
             if img.mode not in ('RGB', 'L'):
                 img = img.convert('RGB')
 
-            img.thumbnail((self.max_size, self.max_size), Image.LANCZOS)
+            img.thumbnail((size, size), Image.LANCZOS)
             img.save(target, format='JPEG', quality=self.quality, optimize=True, progressive=True)
+
+    def _prune_cache(self):
+        """Удаляет из кэша фото, которых в сборке больше нет."""
+        if self.cache.exists():
+            for path in self.cache.iterdir():
+                if path.name not in self._cache_used:
+                    path.unlink()
+
+    # ---------- данные ----------
 
     def _write_heroes(self, heroes):
         """Генерирует карточку героя на каждого: 2022/detail/detail_<slug>.html."""
@@ -290,9 +500,14 @@ class KioskBuilder:
         detail_dir = self.out / '2022' / 'detail'
         detail_dir.mkdir(parents=True, exist_ok=True)
 
-        by_id = {hero.slug: hero for hero in heroes}
+        by_branch = {}
+        for hero in heroes:
+            by_branch.setdefault(self._branch_name(hero), []).append(hero)
+        position = {
+            hero.pk: index for group in by_branch.values() for index, hero in enumerate(group)
+        }
 
-        for index, hero in enumerate(heroes):
+        for hero in heroes:
             photos = [self._copy_photo(photo) for photo in hero.photos.all()]
             photos = [p for p in photos if p]
 
@@ -303,11 +518,13 @@ class KioskBuilder:
 
             main_photo = photos[0] if photos else '2022/no-photo.jpg'
 
-            back = 'preview_%s.html' % branch_code(hero.branch.name if hero.branch else '')
+            back = 'preview_%s.html' % branch_code(self._branch_name(hero))
 
-            # соседи по списку — как в исходном макете (стрелки влево/вправо)
-            prev_hero = heroes[index - 1] if index > 0 else None
-            next_hero = heroes[index + 1] if index + 1 < len(heroes) else None
+            # соседи по списку своего рода войск, по кругу — как на прежнем столе
+            group = by_branch[self._branch_name(hero)]
+            index = position[hero.pk]
+            prev_hero = group[index - 1] if len(group) > 1 else None
+            next_hero = group[(index + 1) % len(group)] if len(group) > 1 else None
 
             prev_link = (
                 '    <a href="detail_%s.html" class="nav-hero-btn nav-prev">%s</a>'
@@ -355,19 +572,19 @@ class KioskBuilder:
 
     def check_links(self):
         """Проверяет, что все локальные ссылки из HTML-страниц ведут на существующие файлы."""
-        import re
-
         pattern = re.compile(r'(?:src|href)="([^"]+)"')
         missing = set()
 
         for page in self.out.rglob('*.html'):
-            if 'old' in page.relative_to(self.out).parts:
+            if LEGACY_DIR in page.relative_to(self.out).parts:
                 continue
             for value in pattern.findall(page.read_text(encoding='utf-8', errors='replace')):
                 if value.startswith(('http://', 'https://', '#', 'mailto:', 'javascript:', 'data:')):
                     continue
                 if '${' in value:
                     continue
+                if value.startswith(LEGACY_DIR + '/') and self._legacy_source() is None:
+                    continue  # раздел 2014–2021 уже лежит на самом столе
                 target = (page.parent / value.split('?')[0].split('#')[0]).resolve()
                 if not target.exists():
                     missing.add('%s → %s' % (page.relative_to(self.out), value))
@@ -379,19 +596,17 @@ class KioskBuilder:
         """Списки по родам войск + soldiers_data.js для поиска и карты."""
         by_branch = {}
         for hero in heroes:
-            name = hero.branch.name if hero.branch else 'Інші'
-            by_branch.setdefault(name, []).append(hero)
+            by_branch.setdefault(self._branch_name(hero), []).append(hero)
 
         for branch_name, branch_heroes in by_branch.items():
             cards = []
             for hero in branch_heroes:
-                rel = self._existing_photo(hero.photos.first())
                 cards.append(
                     '<a href="2022/detail/detail_%s.html" class="hero-card">'
                     '<div class="img-wrap"><img src="%s" loading="lazy"></div>'
                     '<div class="info"><div class="name">%s</div>'
                     '<div class="dates">%s</div></div></a>'
-                    % (hero.slug, rel or '2022/no-photo.jpg',
+                    % (hero.slug, self._card_photo(hero),
                        html_escape(hero.full_name), html_escape(hero.rank_dates))
                 )
 
@@ -405,13 +620,12 @@ class KioskBuilder:
 
         soldiers = []
         for hero in heroes:
-            rel = self._existing_photo(hero.photos.first())
             soldiers.append({
                 'id': hero.slug,
                 'name': hero.full_name,
                 'dates': hero.rank_dates,
                 'url': '2022/detail/detail_%s.html' % hero.slug,
-                'photo': rel or '2022/no-photo.jpg',
+                'photo': self._card_photo(hero),
                 'birth_raion': hero.birth_raion or None,
                 'period': hero.period,
                 'branch': hero.branch.name if hero.branch else '',
@@ -423,12 +637,12 @@ class KioskBuilder:
         (self.out / 'soldiers_data.js').write_text(content, encoding='utf-8')
 
     def _write_data(self, heroes):
-        """data.json + sync.json — то, по чему киоск понимает, что пора обновиться."""
+        """data.json — полный набор данных. Без времени сборки: файл должен
+        меняться только вместе с данными, иначе стол качал бы его зря."""
         from apps.api.manifest import dataset_version
 
         payload = {
             'version': dataset_version(),
-            'generated_at': timezone.now().isoformat(),
             'counts': {'heroes': len(heroes)},
             'heroes': [
                 {
@@ -449,20 +663,41 @@ class KioskBuilder:
             json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8',
         )
 
+        self.data_version = payload['version']
+
+    def _write_manifest(self, inputs):
+        """manifest.json (версия + sha256 файлов) и sync.json (сведения о сборке)."""
         files = []
-        for path in self.out.rglob('*'):
-            if path.is_file():
-                files.append({
-                    'path': path.relative_to(self.out).as_posix(),
-                    'size': path.stat().st_size,
-                })
+        for path in sorted(self.out.rglob('*')):
+            relative = path.relative_to(self.out)
+            if not path.is_file() or relative.parts[0] == LEGACY_DIR:
+                continue
+            if relative.as_posix() in MANIFEST_EXCLUDE:
+                continue
+            files.append({
+                'path': relative.as_posix(),
+                'size': path.stat().st_size,
+                'sha256': file_digest(path),
+            })
+
+        manifest = {
+            'version': bundle_version(files),
+            'heroes': self.stats['heroes'],
+            'files': files,
+        }
+        (self.out / 'manifest.json').write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8',
+        )
 
         sync = {
-            'version': payload['version'],
-            'generated_at': datetime.now().isoformat(timespec='seconds'),
+            'version': self.data_version,
+            'bundle': manifest['version'],
+            'inputs': inputs,
+            'generated_at': timezone.now().isoformat(timespec='seconds'),
             'files': len(files),
         }
         (self.out / 'sync.json').write_text(
             json.dumps(sync, ensure_ascii=False, indent=1), encoding='utf-8',
         )
         self.stats['files'] = len(files)
+        self.stats['version'] = manifest['version']

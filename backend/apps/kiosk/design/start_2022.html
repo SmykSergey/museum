@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1280, height=1024, initial-scale=1.0">
+    <title>ВІДБИТТЯ НАВАЛИ 2022 - Меморіал</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Дополнительные стили для кнопки закрытия */
+        .close-results-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            padding: 10px 20px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .close-results-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ffffff;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .close-results-btn:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .close-results-btn:hover {
+            opacity: 0.8;
+        }
+        
+        /* Стиль для результатов */
+
+        
+        
+
+        
+        .back-nav span {
+            position: relative;
+        }
+        
+        .back-nav span::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ffffff;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .back-nav:hover span::after {
+            transform: scaleX(1);
+        }
+        
+        .back-nav:hover {
+            opacity: 0.8;
+        }
+        
+        /* Скрываем стандартную кнопку назад при показе результатов */
+        .results-section .back-nav {
+            display: none;
+        }
+    </style>
+</head>
+<body class="start-page">
+
+    <!-- Кнопка НАЗАД (всегда видна, но дублируется в результатах) -->
+    <a href="portal.html" class="back-nav" id="mainBackBtn"><span>НАЗАД</span></a>
+
+    <div class="main-container">
+        <div class="list-section" id="menuSection">
+            <h1 class="banner-text">Герої не вмирають! Одещина</h1>
+
+            <div class="search-container">
+                <div class="alphabet-grid">
+                    <button class="letter-btn" onclick="filterByLetter('А', this)">А</button>
+                    <button class="letter-btn" onclick="filterByLetter('Б', this)">Б</button>
+                    <button class="letter-btn" onclick="filterByLetter('В', this)">В</button>
+                    <button class="letter-btn" onclick="filterByLetter('Г', this)">Г</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ґ', this)">Ґ</button>
+                    <button class="letter-btn" onclick="filterByLetter('Д', this)">Д</button>
+                    <button class="letter-btn" onclick="filterByLetter('Е', this)">Е</button>
+                    <button class="letter-btn" onclick="filterByLetter('Є', this)">Є</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ж', this)">Ж</button>
+                    <button class="letter-btn" onclick="filterByLetter('З', this)">З</button>
+                    <button class="letter-btn" onclick="filterByLetter('И', this)">И</button>
+                    <button class="letter-btn" onclick="filterByLetter('І', this)">І</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ї', this)">Ї</button>
+                    <button class="letter-btn" onclick="filterByLetter('Й', this)">Й</button>
+                    <button class="letter-btn" onclick="filterByLetter('К', this)">К</button>
+                    <button class="letter-btn" onclick="filterByLetter('Л', this)">Л</button>
+                    <button class="letter-btn" onclick="filterByLetter('М', this)">М</button>
+                    <button class="letter-btn" onclick="filterByLetter('Н', this)">Н</button>
+                    <button class="letter-btn" onclick="filterByLetter('О', this)">О</button>
+                    <button class="letter-btn" onclick="filterByLetter('П', this)">П</button>
+                    <button class="letter-btn" onclick="filterByLetter('Р', this)">Р</button>
+                    <button class="letter-btn" onclick="filterByLetter('С', this)">С</button>
+                    <button class="letter-btn" onclick="filterByLetter('Т', this)">Т</button>
+                    <button class="letter-btn" onclick="filterByLetter('У', this)">У</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ф', this)">Ф</button>
+                    <button class="letter-btn" onclick="filterByLetter('Х', this)">Х</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ц', this)">Ц</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ч', this)">Ч</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ш', this)">Ш</button>
+                    <button class="letter-btn" onclick="filterByLetter('Щ', this)">Щ</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ь', this)">Ь</button>
+                    <button class="letter-btn" onclick="filterByLetter('Ю', this)">Ю</button>
+                    <button class="letter-btn" onclick="filterByLetter('Я', this)">Я</button>
+                </div>
+            </div>
+
+            <div class="military-branches">
+                <a href="preview_zsu.html" class="branch-btn">Збройні Сили України</a>
+                <a href="preview_dpsu.html" class="branch-btn">Державна прикордонна служба України</a>
+                <a href="preview_guard.html" class="branch-btn">Національна гвардія України</a>
+                <a href="preview_mvs.html" class="branch-btn">Міністерство внутрішніх справ України</a>
+                <a href="preview_sbu.html" class="branch-btn">Служба безпеки України</a>
+                <a href="preview_dsns.html" class="branch-btn">Державної служби України з надзвичайних ситуацій</a>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display:none;">
+            <div class="list-wrap">
+                <!-- Хедер с кнопкой закрытия -->
+                <div class="results-header">
+                    <button onclick="closeResults()" class="back-nav"  id="closeResultsBtn">
+                        <span>✕ ЗАКРИТИ</span>
+                    </button>
+                </div>
+                <div class="heroes-grid" id="heroGrid"></div>
+                <div class="preview-controls">
+                    <div class="prev-btn" onclick="scrollGrid(-450)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4">
+                            <polyline points="18 15 12 9 6 15"></polyline>
+                        </svg>
+                    </div>
+                    <div class="prev-btn" onclick="scrollGrid(450)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-section" id="mapSection">
+            <iframe src="maps/odesa_raions_interactive2.html" title="Карта районів Одеської області" loading="lazy" style="width:100%; height:100%; border:0; border-radius:12px;"></iframe>
+        </div>
+    </div>
+
+    <!-- Подключаем данные -->
+    <script src="soldiers_data.js"></script>
+    
+    <script>
+        // ====== ФУНКЦИЯ ПОКАЗА РЕЗУЛЬТАТОВ ======
+        function showResults(results) {
+            const grid = document.getElementById('heroGrid');
+            const countEl = document.getElementById('resultsCount');
+            
+            if (!grid) {
+                console.error('❌ Элемент heroGrid не найден!');
+                return;
+            }
+            
+            grid.innerHTML = '';
+            
+            if (!results || results.length === 0) {
+                grid.innerHTML = '<div class="no-results">❌ Бійців не знайдено</div>';
+                if (countEl) countEl.textContent = ' ';
+                return;
+            }
+            
+            results.forEach(s => {
+                const card = document.createElement('a');
+                const identifier = s.id || encodeURIComponent(s.name || '');
+                card.href = s.url || `2022/detail/detail_${identifier}.html`;
+                card.className = 'hero-card';
+                
+                const raion = s.birth_raion || s.raion || '';
+                
+                card.innerHTML = `
+                    <div class="img-wrap">
+                        <img src="${s.photo || '2022/no-photo.jpg'}" alt="${s.name || ''}" loading="lazy">
+                    </div>
+                    <div class="info">
+                        <div class="name">${s.name || 'Ім\'я не вказано'}</div>
+                        <div class="dates">${s.dates || ''}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+
+            
+            // Показываем секцию результатов
+            document.getElementById('menuSection').style.display = 'none';
+            document.getElementById('mapSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'flex';
+            
+            console.log(`✅ Показано ${results.length} бійців`);
+        }
+
+        // ====== ФУНКЦИЯ ФИЛЬТРАЦИИ ПО РАЙОНУ ======
+        function filterByRaion(raionName) {
+            if (typeof SOLDIERS_DATA === 'undefined') {
+                console.error('❌ SOLDIERS_DATA не загружен!');
+                alert('Помилка: дані бійців не завантажені');
+                return;
+            }
+
+            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+            
+            const cleanRaionName = raionName
+                .replace(/район|р-н|Район|Р-н/ig, '')
+                .trim();
+            
+            console.log(`🔍 Пошук бійців з району: "${cleanRaionName}"`);
+            
+            const results = SOLDIERS_DATA.filter(soldier => {
+                if (!soldier.birth_raion) return false;
+                return soldier.birth_raion.includes(cleanRaionName);
+            });
+            
+            console.log(`✅ Знайдено ${results.length} бійців`);
+            
+            if (results.length === 0) {
+                alert(`❌ Не знайдено бійців з району "${raionName}"`);
+                return;
+            }
+            
+            results.sort((a, b) => (a.name || '').localeCompare(b.name || 'uk'));
+            showResults(results);
+        }
+
+        // ====== ФУНКЦИЯ ФИЛЬТРАЦИИ ПО БУКВЕ ======
+        function filterByLetter(letter, btn) {
+            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const results = SOLDIERS_DATA.filter(s => {
+                if (!s.name) return false;
+                const match = s.name.match(/[А-Яа-яІіЇїЄєҐґ]/);
+                return match && match[0].toUpperCase() === letter;
+            });
+            results.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+            showResults(results);
+        }
+
+        // ====== ФУНКЦИЯ ПРОКРУТКИ ======
+        function scrollGrid(distance) { 
+            const grid = document.getElementById('heroGrid');
+            if (grid) grid.scrollBy({ top: distance, behavior: 'smooth' }); 
+        }
+
+        // ====== ФУНКЦИЯ ЗАКРЫТИЯ РЕЗУЛЬТАТОВ ======
+        function closeResults() {
+            document.getElementById('menuSection').style.display = 'flex';
+            document.getElementById('mapSection').style.display = 'flex';
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+
+        // ====== ОБРАБОТЧИК СООБЩЕНИЙ ИЗ IFRAME ======
+        window.addEventListener('message', function(event) {
+            console.log('📨 Получено сообщение:', event.data);
+            if (event.data && event.data.type === 'filterByRaion') {
+                filterByRaion(event.data.raion);
+            }
+        });
+
+        // ====== ДИАГНОСТИКА ======
+        console.log('📊 Всего бойцов:', SOLDIERS_DATA.length);
+        const raions = new Set();
+        SOLDIERS_DATA.forEach(s => {
+            if (s.birth_raion) raions.add(s.birth_raion);
+        });
+        console.log('📍 Районы в данных:', [...raions].sort());
+    </script>
+<script src="kiosk.js"></script>
+</body>
+</html>

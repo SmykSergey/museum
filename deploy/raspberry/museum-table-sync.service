@@ -1,0 +1,19 @@
+[Unit]
+Description=Museum table: update from the website
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=museum-table
+Group=museum-table
+ExecStart=/usr/bin/python3 /usr/local/lib/museum-table/museum_table_sync.py
+TimeoutStartSec=2h
+UMask=0022
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/museum-table

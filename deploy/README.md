@@ -261,3 +261,20 @@ ssh -p <порт> root@<host> \
 ```
 
 После восстановления выполните `migrate` и `collectstatic` (раздел 8).
+
+## Версия для стола
+
+Таймер раз в 5 минут проверяет, изменились ли герои, и при необходимости
+собирает новую версию в `/opt/museum/dist/kiosk/`. Стол забирает её через
+`/api/v1/kiosk/`. Установка (один раз):
+
+```bash
+cp /opt/museum/deploy/systemd/museum-kiosk-build.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl start museum-kiosk-build.service
+systemctl enable --now museum-kiosk-build.timer
+curl -k https://127.0.0.1/api/v1/kiosk/manifest/ -H "Host: <адрес сайта>" | head -c 200
+```
+
+Журнал: `journalctl -u museum-kiosk-build`. Настройка самого стола —
+`deploy/raspberry/README.md`.

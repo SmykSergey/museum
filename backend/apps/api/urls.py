@@ -13,4 +13,6 @@ urlpatterns = [
     path('heroes/<slug:slug>/', views.hero_detail, name='hero-detail'),
     path('sync/', views.sync, name='sync'),
     path('bundle/', views.bundle, name='bundle'),
+    path('kiosk/manifest/', views.kiosk_manifest, name='kiosk-manifest'),
+    path('kiosk/files/<path:file_path>', views.kiosk_file, name='kiosk-file'),
 ]

@@ -3,16 +3,17 @@
     python manage.py build_kiosk                    # в dist/kiosk
     python manage.py build_kiosk --out /media/tablet/kiosk
     python manage.py build_kiosk --photos original  # без сжатия
-    python manage.py build_kiosk --clean            # удалить старую сборку
+    python manage.py build_kiosk --if-changed       # только если данные поменялись
+    python manage.py build_kiosk --clean            # пересжать все фото заново
 """
 
 import shutil
 from pathlib import Path
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
-from apps.kiosk.builder import KioskBuilder
+from apps.kiosk.builder import KioskBuilder, KioskBuildError
 
 
 class Command(BaseCommand):
@@ -20,7 +21,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--out', default=str(Path(settings.BASE_DIR).parent / 'dist' / 'kiosk'),
+            '--out', default=settings.KIOSK_BUILD_DIR,
             help='Папка для сборки',
         )
         parser.add_argument(
@@ -32,22 +33,16 @@ class Command(BaseCommand):
         parser.add_argument('--quality', type=int, default=82,
                             help='Качество JPEG при сжатии')
         parser.add_argument('--clean', action='store_true',
-                            help='Удалить папку сборки перед началом')
+                            help='Сбросить кэш сжатых фото (сама сборка всегда идёт с нуля)')
+        parser.add_argument('--if-changed', action='store_true',
+                            help='Ничего не делать, если с прошлой сборки данные не менялись')
         parser.add_argument('--no-legacy', action='store_true',
-                            help='Не включать раздел 2014–2021 (папка old, ~111 МБ)')
+                            help='Не включать раздел 2014–2021 из KIOSK_LEGACY_DIR')
         parser.add_argument('--zip', action='store_true',
                             help='Дополнительно упаковать сборку в архив рядом с папкой')
 
     def handle(self, *args, **options):
         out = Path(options['out'])
-
-        if options['clean'] and out.exists():
-            shutil.rmtree(out)
-            self.stdout.write('Старая сборка удалена: %s' % out)
-
-        self.stdout.write('Сборка киоска → %s' % out)
-        self.stdout.write('Фото: %s' % options['photos'])
-        self.stdout.write('')
 
         builder = KioskBuilder(
             out_dir=out,
@@ -57,32 +52,48 @@ class Command(BaseCommand):
             with_legacy=not options['no_legacy'],
             verbose=self.stdout.write,
         )
-        stats = builder.build()
+        archive = out.with_suffix('.zip')
+
+        if options['if_changed'] and builder.is_current():
+            if not options['zip'] or archive.exists():
+                self.stdout.write('Изменений нет, сборка актуальна.')
+                return
+
+        if options['clean'] and builder.cache.exists():
+            shutil.rmtree(builder.cache)
+
+        self.stdout.write('Сборка киоска → %s' % out)
+        self.stdout.write('Фото: %s' % options['photos'])
+        self.stdout.write('')
+
+        try:
+            stats = builder.build()
+        except KioskBuildError as error:
+            raise CommandError('%s\nПредыдущая сборка не изменена.' % error) from error
 
         total = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
         self.stdout.write('')
         self.stdout.write(self.style.SUCCESS('Готово:'))
         self.stdout.write('  героев: %s' % stats['heroes'])
-        self.stdout.write('  фото скопировано: %s (уже было: %s)' % (stats['photos'], stats['skipped']))
+        self.stdout.write('  фото сжато: %s (взято готовых: %s)' % (stats['photos'], stats['skipped']))
         self.stdout.write('  файлов в сборке: %s' % stats['files'])
         self.stdout.write('  размер: %.1f МБ' % (total / 1048576))
-        if stats.get('broken_links'):
+        if stats.get('broken'):
             self.stdout.write(self.style.WARNING(
-                '  битых локальных ссылок: %s' % stats['broken_links']))
-            for line in stats.get('missing_links', [])[:10]:
-                self.stdout.write('    %s' % line)
-        else:
-            self.stdout.write('  битых ссылок нет')
+                '  битых или пустых фото: %s' % stats['broken']))
+        self.stdout.write('  версия: %s' % stats['version'])
 
         if options['zip']:
             import zipfile
 
-            archive = out.with_suffix('.zip')
             self.stdout.write('')
             self.stdout.write('Упаковка в %s ...' % archive)
-            with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            # пишем рядом и подменяем: скачивающий не увидит недописанный архив
+            partial = archive.with_suffix('.zip.part')
+            with zipfile.ZipFile(partial, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
                 for path in sorted(out.rglob('*')):
                     if path.is_file():
                         zf.write(path, path.relative_to(out).as_posix())
+            partial.replace(archive)
             self.stdout.write('  архив: %.1f МБ' % (archive.stat().st_size / 1048576))
         self.stdout.write('  папка: %s' % out)

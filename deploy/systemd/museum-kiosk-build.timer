@@ -1,0 +1,9 @@
+[Unit]
+Description=Museum website: check every 5 minutes whether the table needs a new version
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

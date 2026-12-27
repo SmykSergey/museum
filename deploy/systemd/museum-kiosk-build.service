@@ -1,0 +1,16 @@
+[Unit]
+Description=Museum website: build the touch table version if data changed
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=museum
+Group=museum
+WorkingDirectory=/opt/museum/backend
+EnvironmentFile=/etc/museum/museum.env
+ExecStart=/opt/museum/venv/bin/python manage.py build_kiosk --if-changed
+Nice=10
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true

@@ -164,7 +164,7 @@
 | events | 14 |
 | exhibits | 13 |
 | heroes | 60 |
-| kiosk | 11 |
+| kiosk | 31 |
 | library | 32 |
 | locations | 12 |
 | news | 21 |
@@ -512,10 +512,12 @@ backend/apps/<app>/
 
 - Собирает `dist/kiosk/` из опубликованных героев: генерирует 500 карточек `2022/detail/detail_<slug>.html`, списки `preview_<branch>.html`, `soldiers_data.js`, `data.json`, `sync.json`.
 - Копирует и/или сжимает фото (по умолчанию до 1400 px, качество 82), копирует карты и SVG-заглушку.
-- Копирует готовый каркас из `KIOSK_DESIGN_DIR` (по умолчанию `museum_page/`): `index.html`, `portal.html`, `start_2022.html`, стили; при наличии — `old/` для раздела 2014–2021.
+- Каркас (`index.html`, `portal.html`, `start_2022.html`, стили, `kiosk.js`) лежит в репозитории: `apps/kiosk/design/` (`KIOSK_DESIGN_DIR`). Раздел 2014–2021 в сборку не входит, если не задан `KIOSK_LEGACY_DIR`: на столе он хранится отдельно.
+- Сборка идёт во временной папке, проверяет ссылки и подменяет готовую целиком. `manifest.json` содержит версию и sha256 файлов; `--if-changed` пропускает сборку без изменений.
+- Стол на Raspberry Pi: `deploy/raspberry/` (`museum_table_sync.py`, установщик, systemd-таймер). Забирает изменения через `/api/v1/kiosk/`. В сборку попадают только герои периода 2022.
 - Проверяет локальные ссылки в сгенерированном HTML и выводит число битых.
 - `--zip` упаковывает папку в `dist/kiosk.zip`; `--clean`, `--no-legacy`, `--photos original`, `--out` доступны как параметры.
-- Текущий `dist/kiosk/` содержит 500 карточек, 6 списков по родам войск, 511 HTML-страниц, карты, `soldiers_data.js`, `data.json`, `sync.json`; `old/` в текущей сборке нет.
+- На 2026-12-27 сборка содержит 600 героев, 2420 файлов, около 76 МБ.
 
 ### 6.12. Общие шаблоны и статика
 
@@ -574,6 +576,8 @@ backend/apps/<app>/
 | `/api/v1/heroes/<slug>/` | Полная карточка героя. |
 | `/api/v1/sync/` | Полный набор данных + sha256-манифест; ETag, `?since=`. |
 | `/api/v1/bundle/` | Готовый ZIP киоска; ETag и `X-Kiosk-Version`, 404 JSON, если архив не собран. |
+| `/api/v1/kiosk/manifest/` | Версия сборки для стола и sha256 файлов; 404 JSON, если не собрана. |
+| `/api/v1/kiosk/files/<path>` | Один файл готовой сборки. |
 | `/media/...` | Только в `DEBUG`: раздача загруженных файлов через Django. |
 
 ### 7.3. Разделы админки

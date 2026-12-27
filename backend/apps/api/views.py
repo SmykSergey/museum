@@ -7,10 +7,12 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import SuspiciousFileOperation
 from django.db.models import Count
-from django.http import FileResponse, HttpResponseNotModified, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils._os import safe_join
 from django.views.decorators.http import require_safe
 
 from apps.heroes.constants import DISTRICT_ORDER
@@ -224,4 +226,36 @@ def bundle(request):
     response['ETag'] = etag
     response['Content-Length'] = stat.st_size
     response['X-Kiosk-Version'] = dataset_version()
+    return response
+
+
+@require_safe
+def kiosk_manifest(request):
+    """Версия готовой сборки и sha256 каждого файла.
+
+    Стол сравнивает версию со своей и скачивает только изменившиеся файлы.
+    Сборку создаёт `python manage.py build_kiosk` (на сервере — по таймеру).
+    """
+    try:
+        content = (Path(settings.KIOSK_BUILD_DIR) / 'manifest.json').read_bytes()
+    except OSError:
+        return json_response({
+            'error': 'kiosk_not_built',
+            'detail': 'Версия для стола ещё не собрана на сервере.',
+            'how_to_fix': 'python manage.py build_kiosk',
+        }, status=404)
+    return HttpResponse(
+        content, content_type='application/json', headers={'Cache-Control': 'no-cache'})
+
+
+@require_safe
+def kiosk_file(request, file_path):
+    """Один файл готовой сборки. Выйти за пределы её папки нельзя."""
+    try:
+        path = Path(safe_join(settings.KIOSK_BUILD_DIR, file_path))
+        handle = path.open('rb')
+    except (SuspiciousFileOperation, ValueError, OSError):
+        raise Http404 from None
+    response = FileResponse(handle)
+    response['Cache-Control'] = 'no-cache'
     return response
