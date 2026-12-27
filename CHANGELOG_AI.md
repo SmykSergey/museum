@@ -37,6 +37,9 @@ HTTP-проверка 100 карточек, `/api/v1/ping/`, `manage.py check`,
 `makemigrations --check --dry-run`. Полный `manage.py test` не запускался:
 код не менялся.
 
+**Git:** ветка `dev`. Коммит `78f77bf`. Push в `origin/dev` выполнен:
+`7b9b153..78f77bf dev -> dev`.
+
 **Осталось:**
 
 - на VPS развёрнут код `8f21b1c`; коммит `7b9b153` (автообновление стола,
